@@ -1,0 +1,27 @@
+{
+  "id": "/",
+  "name": "BITJ Group of Schools",
+  "short_name": "BITJ Schools",
+  "description": "The official BITJ Group of Schools website and school web app.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#101d35",
+  "theme_color": "#101d35",
+  "categories": ["education"],
+  "icons": [
+    {
+      "src": "/assets/bitj-app-icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/assets/bitj-app-icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
+}
