@@ -130,3 +130,15 @@
 .news-contact-details a{color:#8b6c35}
 @media(max-width:800px){.news-page-hero{padding:70px 7%}.news-page-grid,.news-contact{grid-template-columns:1fr;gap:25px}}
 @media(max-width:520px){.news-page-hero h1{font-size:70px}.news-page-grid h2,.news-contact h2{font-size:52px}.news-empty{gap:15px}.news-empty h3{font-size:26px}}
+
+
+/* BITJ FAQ page */
+.faq-hero{background:var(--navy);color:white;padding:85px 9% 75px;position:relative;overflow:hidden}
+.faq-hero:after{content:"?";position:absolute;right:14%;top:25px;font-family:var(--serif);font-size:320px;color:rgba(201,164,91,.11);line-height:1}
+.faq-hero h1{position:relative;z-index:1;font-size:clamp(65px,8.5vw,105px);margin:30px 0 20px}
+.faq-hero h1 em{color:var(--gold-light)}.faq-hero>p:not(.eyebrow){position:relative;z-index:1;max-width:510px;color:#c3cad4;font-size:12px;line-height:2}.faq-hero .button{position:relative;z-index:1;margin-top:15px}
+.faq-grid{display:grid;grid-template-columns:.7fr 1.3fr;gap:9%;margin-top:35px}.faq-grid h2,.faq-cta h2{font-size:clamp(48px,6vw,72px);line-height:.94}.faq-grid h2 em{color:#a98643}.faq-grid>div:first-child>p{font-size:11px;line-height:2;color:#737b87;margin-top:22px}
+.faq-list details{border-top:1px solid var(--line);padding:20px 0}.faq-list details:last-child{border-bottom:1px solid var(--line)}.faq-list summary{list-style:none;cursor:pointer;font-size:12px;font-weight:800;color:var(--navy);display:flex;justify-content:space-between;gap:15px}.faq-list summary::-webkit-details-marker{display:none}.faq-list summary:after{content:"+";font-size:18px;color:#a98643;font-weight:500}.faq-list details[open] summary:after{content:"−"}.faq-list details p{font-size:10px;line-height:2;color:#737b87;margin:15px 20px 0 0}.faq-list details p a{color:#8b6c35;text-decoration:underline;text-underline-offset:3px}
+.faq-cta{background:var(--navy);color:white;padding:70px 9%}.faq-cta h2{margin:28px 0 20px}.faq-cta h2 em{color:var(--gold-light)}.faq-cta>p{font-size:11px;color:#bdc6d2;line-height:1.9;max-width:480px}.faq-cta>div:last-child{display:flex;align-items:center;gap:25px;margin-top:25px}.faq-phone{font-size:10px;color:var(--gold-light);text-decoration:underline;text-underline-offset:4px}
+@media(max-width:800px){.faq-hero{padding:70px 7%}.faq-grid{grid-template-columns:1fr;gap:25px}.faq-cta{padding:65px 7%}}
+@media(max-width:520px){.faq-hero h1{font-size:68px}.faq-grid h2,.faq-cta h2{font-size:52px}.faq-cta>div:last-child{align-items:flex-start;flex-direction:column;gap:18px}}
