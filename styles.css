@@ -27,3 +27,32 @@
 .form-disclaimer{margin:15px 0 0}
 @media(max-width:800px){.enquiry-wrap{grid-template-columns:1fr;gap:35px;padding:70px 7%}.admissions-hero{padding:65px 7%}}
 @media(max-width:520px){.enquiry-form{padding:25px 20px}.form-two{grid-template-columns:1fr;gap:0}.admissions-hero h1{font-size:70px}}
+
+
+/* Dedicated academics page */
+.academics-hero{background:var(--navy);color:white;padding:82px 9% 78px}
+.academics-hero h1{font-size:clamp(65px,8vw,100px);margin:28px 0}
+.academics-hero>p:not(.eyebrow){max-width:530px;color:#c3cad4;font-size:12px;line-height:2;margin-bottom:28px}
+.academic-detail-grid{display:grid;grid-template-columns:1fr 1fr;gap:9%;margin-top:35px}
+.academic-detail-grid h2,.approach-section>h2{font-size:clamp(48px,6vw,72px);line-height:.94}
+.academic-detail-grid h2 em,.approach-section>h2 em{color:#a98643}
+.academic-detail-grid>div:last-child{max-width:520px}
+.academic-detail-grid p:not(.lead){font-size:11px;line-height:2;color:#737b87}
+.academic-detail-grid ul{padding-left:18px;color:#737b87;font-size:11px;line-height:2.3}
+.academic-detail-dark{background:var(--navy);color:white}
+.academic-detail-dark .academic-detail-grid p:not(.lead),.academic-detail-dark .academic-detail-grid ul{color:#bdc6d2}
+.academic-detail-dark .academic-detail-grid h2 em{color:var(--gold-light)}
+.academic-detail-dark .lead{color:white}
+.approach-section>h2{margin:30px 0 45px}
+.approach-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:20px}
+.approach-grid article{border-top:1px solid var(--line);padding:22px 12px 10px 0}
+.approach-grid article>span{font-size:10px;color:#a98643}
+.approach-grid h3{font-size:29px;margin:18px 0 8px}
+.approach-grid p,.academic-verification{font-size:10px;line-height:1.9;color:#737b87}
+.academic-verification{margin-top:35px;padding:18px 20px;background:#eee9de}
+.academic-cta{background:var(--navy);color:white;padding:55px 9%;display:flex;align-items:center;justify-content:space-between;gap:25px}
+.academic-cta h2{font-size:clamp(42px,5vw,62px);line-height:.95;margin:20px 0 0}
+.academic-cta h2 em{color:var(--gold-light)}
+.academic-mobile-cta{display:none}
+@media(max-width:800px){.academic-detail-grid{grid-template-columns:1fr;gap:22px}.academic-nav{display:none}.academic-mobile-cta{display:inline-block}.approach-grid{gap:14px}}
+@media(max-width:520px){.academics-hero{padding:65px 7%}.academics-hero h1{font-size:68px}.approach-grid{grid-template-columns:1fr}.academic-cta{padding:45px 7%;align-items:flex-start;flex-direction:column}.academic-detail-grid h2,.approach-section>h2{font-size:52px}}
