@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://bitj-group-of-school.vercel.app/sitemap.xml
