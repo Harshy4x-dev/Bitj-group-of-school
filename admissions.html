@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><meta name="theme-color" content="#101d35">
+<meta name="description" content="Contact BITJ Group of Schools about Primary and Secondary admissions."><title>Admissions Enquiry | BITJ Group of Schools</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet"><link rel="stylesheet" href="styles.css">
+<style>
+.admission-hero{background:var(--navy);color:#fff;padding:76px 9% 68px}.admission-hero .eyebrow{color:var(--gold-light)}.admission-hero h1{font-size:clamp(54px,7vw,88px);margin:24px 0 18px}.admission-hero>p:last-child{max-width:570px;color:#c3cad4;font-size:12px;line-height:2}
+.admission-content{display:grid;grid-template-columns:.8fr 1.2fr;gap:9%;padding:85px 9%}.admission-aside h2{font-size:48px;line-height:.95;margin:18px 0}.admission-aside h2 em{color:#a98643}.admission-aside>p{font-size:11px;line-height:2;color:#737b87}.admission-contact{margin-top:30px;padding-top:22px;border-top:1px solid var(--line)}.admission-contact span{font-size:8px;letter-spacing:.18em;color:#9b7d43;font-weight:800}.admission-contact p{font-size:11px;line-height:2;margin:8px 0 17px}
+.enquiry-form{background:#fff;padding:34px;border:1px solid var(--line);box-shadow:0 18px 55px rgba(16,29,53,.06)}.enquiry-form h2{font-size:38px;margin-bottom:8px}.form-intro{font-size:10px;line-height:1.8;color:#737b87;margin-bottom:25px}.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:17px}.field{display:flex;flex-direction:column;gap:8px}.field.full{grid-column:1/-1}.field label{font-size:9px;font-weight:800;color:var(--navy)}.field input,.field select,.field textarea{width:100%;border:1px solid #dce0e5;background:#fbfaf7;padding:13px 12px;font:500 11px var(--sans);color:var(--ink);border-radius:0;outline:none}.field input:focus,.field select:focus,.field textarea:focus{border-color:var(--gold)}.field textarea{min-height:110px;resize:vertical}.form-submit{border:0;cursor:pointer;margin-top:22px;font-family:var(--sans)}.privacy-note{font-size:9px;line-height:1.8;color:#858b94;margin:15px 0 0}.form-status{font-size:10px;color:#47664e;line-height:1.7;margin:14px 0 0;display:none}
+@media(max-width:760px){.admission-content{grid-template-columns:1fr;gap:35px;padding:65px 7%}.admission-hero{padding:65px 7%}.enquiry-form{padding:25px 20px}}@media(max-width:480px){.form-grid{grid-template-columns:1fr}.field.full{grid-column:auto}.admission-hero h1{font-size:60px}}
+</style></head>
+<body>
+<div class="announcement">Admissions enquiries are welcome <a href="#enquiry">Send an enquiry <span aria-hidden="true">↗</span></a></div>
+<header class="site-header"><a class="brand" href="index.html" aria-label="BITJ Group of Schools home"><span class="brand-mark">B<span>✦</span></span><span class="brand-copy"><strong>BITJ</strong><small>GROUP OF SCHOOLS</small></span></a>
+<button class="menu-toggle" aria-label="Open navigation" aria-expanded="false"><span></span><span></span></button>
+<nav class="main-nav" aria-label="Main navigation"><a href="index.html#about">About</a><a href="index.html#academics">Academics</a><a href="admissions.html">Admissions</a><a href="index.html#life">School Life</a><a href="index.html#news">News</a><a class="nav-contact" href="index.html#contact">Contact us <span>↗</span></a></nav></header>
+<main>
+<section class="admission-hero"><p class="eyebrow"><span></span> JOIN THE BITJ COMMUNITY</p><h1>Begin with<br><em>an enquiry.</em></h1><p>Thank you for considering BITJ Group of Schools. Send us an enquiry and our school team can guide you on current class availability, entry requirements and the official admissions process.</p></section>
+<section class="admission-content" id="enquiry">
+<aside class="admission-aside"><div class="section-kicker">A BRIGHTER JOURNEY STARTS HERE</div><h2>Let’s take the<br>next step <em>together.</em></h2><p>We welcome enquiries relating to Primary and Secondary education. Please contact the school directly to confirm available classes and obtain the latest admissions information.</p><div class="admission-contact"><span>CALL THE SCHOOL</span><p><a href="tel:07032699949">0703 269 9949</a><br><a href="tel:09033307778">0903 330 7778</a></p><span>EMAIL</span><p><a href="mailto:btgroupofschools01@gmail.com">btgroupofschools01@gmail.com</a></p><span>VISIT</span><p>109 Road G, Idafa,<br>Ikorodu, Lagos, Nigeria</p></div></aside>
+<form class="enquiry-form" id="admissionsForm"><h2>Admissions enquiry</h2><p class="form-intro">Complete the fields below. When you submit, your email app will open with your enquiry prepared for the school.</p>
+<div class="form-grid">
+<div class="field"><label for="guardian">Parent / guardian name *</label><input id="guardian" name="guardian" autocomplete="name" required></div>
+<div class="field"><label for="phone">Phone number *</label><input id="phone" name="phone" type="tel" autocomplete="tel" required></div>
+<div class="field full"><label for="email">Email address *</label><input id="email" name="email" type="email" autocomplete="email" required></div>
+<div class="field"><label for="learner">Learner’s first name</label><input id="learner" name="learner" autocomplete="off"></div>
+<div class="field"><label for="level">Interested in *</label><select id="level" name="level" required><option value="">Choose a level</option><option>Primary</option><option>Secondary</option></select></div>
+<div class="field full"><label for="class">Class being considered (optional)</label><input id="class" name="class" placeholder="e.g. Primary 3 or JSS 1"></div>
+<div class="field full"><label for="message">Your enquiry *</label><textarea id="message" name="message" placeholder="Tell us what you would like to know..." required></textarea></div>
+</div><button class="button button-navy form-submit" type="submit">Prepare email enquiry <span>↗</span></button>
+<p class="privacy-note">Please share only the information needed for this initial enquiry. Do not include sensitive documents or medical information here. This form opens an email draft; it does not submit or store an application on this website.</p><p class="form-status" id="formStatus" role="status">Your email draft should now be open. Please review and send it to complete your enquiry.</p></form>
+</section></main>
+<footer class="site-footer"><a class="footer-brand" href="index.html">BITJ <span>GROUP OF SCHOOLS</span></a><p>Your Light Shall Never Cease To Shine</p><div class="footer-bottom"><span>© <span id="year"></span> BITJ Group of Schools. All rights reserved.</span><span>Created with ❤️ by <a href="https://paxora.icu" target="_blank" rel="noopener">Paxora</a></span><a href="index.html">BACK TO HOME ↑</a></div></footer>
+<script src="script.js"></script><script>
+document.getElementById('admissionsForm').addEventListener('submit',function(event){
+event.preventDefault();if(!this.reportValidity())return;const data=new FormData(this);
+const lines=['Admissions enquiry','','Parent / guardian: '+data.get('guardian'),'Phone: '+data.get('phone'),'Email: '+data.get('email'),'Learner first name: '+(data.get('learner')||'Not provided'),'Interested in: '+data.get('level'),'Class: '+(data.get('class')||'Not provided'),'','Message: '+data.get('message')];
+const subject=encodeURIComponent('Admissions Enquiry - BITJ Group of Schools');const body=encodeURIComponent(lines.join('\n'));
+document.getElementById('formStatus').style.display='block';window.location.href='mailto:btgroupofschools01@gmail.com?subject='+subject+'&body='+body;
+});
+</script></body></html>
