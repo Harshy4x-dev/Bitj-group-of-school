@@ -38,6 +38,30 @@ service cloud.firestore {
       allow delete: if isOwner();
     }
 
+    // Public admissions enquiries contain contact details only; no document uploads.
+    match /admissionEnquiries/{enquiryId} {
+      allow create: if request.resource.data.keys().hasOnly([
+          "guardianName", "phone", "email", "learnerFirstName",
+          "level", "classInterested", "message", "status", "createdAt"
+        ])
+        && request.resource.data.guardianName is string
+        && request.resource.data.guardianName.size() > 1
+        && request.resource.data.guardianName.size() <= 120
+        && request.resource.data.phone is string
+        && request.resource.data.phone.size() >= 7
+        && request.resource.data.phone.size() <= 30
+        && request.resource.data.email is string
+        && request.resource.data.email.size() <= 254
+        && request.resource.data.learnerFirstName is string
+        && request.resource.data.level in ["Primary", "Secondary"]
+        && request.resource.data.classInterested is string
+        && request.resource.data.message is string
+        && request.resource.data.message.size() > 0
+        && request.resource.data.message.size() <= 3000
+        && request.resource.data.status == "new";
+      allow read, update, delete: if isOwner();
+    }
+
     // Admissions applications: authenticated, verified users can submit.
     // School owner alone can review/update/delete applications.
     match /admissions/{applicationId} {
