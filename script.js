@@ -18,13 +18,17 @@ if ('serviceWorker' in navigator) {
   const form=document.getElementById('bitj-ai-form');
   const input=document.getElementById('bitj-ai-input');
   const messages=document.getElementById('bitj-ai-messages');
-  const categoryButtons=[...panel.querySelectorAll('[data-ai-category]')];
-  let category='assignment';
+  const modeButtons=[...panel.querySelectorAll('[data-ai-mode]')];
+  const level=document.getElementById('bitj-ai-level');
+  const schoolClass=document.getElementById('bitj-ai-class');
+  const subject=document.getElementById('bitj-ai-subject');
+  let mode='learn';
   const history=[];
   const toggle=open=>{panel.hidden=!open;launcher.setAttribute('aria-expanded',String(open));if(open)input.focus()};
   launcher.addEventListener('click',()=>toggle(panel.hidden));
   close.addEventListener('click',()=>toggle(false));
-  categoryButtons.forEach(button=>button.addEventListener('click',()=>{category=button.dataset.aiCategory;categoryButtons.forEach(item=>item.classList.toggle('active',item===button))}));
+  modeButtons.forEach(button=>button.addEventListener('click',()=>{mode=button.dataset.aiMode;modeButtons.forEach(item=>item.classList.toggle('active',item===button))}));
+  panel.querySelectorAll('[data-ai-prompt]').forEach(button=>button.addEventListener('click',()=>{input.value=button.dataset.aiPrompt;input.focus()}));
   const addMessage=(text,kind)=>{const node=document.createElement('div');node.className='bitj-ai-message '+kind;node.textContent=text;messages.appendChild(node);messages.scrollTop=messages.scrollHeight;return node};
   form.addEventListener('submit',async event=>{
     event.preventDefault();const message=input.value.trim();if(!message)return;
@@ -32,7 +36,7 @@ if ('serviceWorker' in navigator) {
     const waiting=addMessage('Thinking…','assistant');
     const submit=form.querySelector('button');submit.disabled=true;
     try{
-      const response=await fetch('/api/assistant',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({message,category,history})});
+      const response=await fetch('/api/assistant',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({message,mode,level:level.value,schoolClass:schoolClass.value.trim(),subject:subject.value,history})});
       const data=await response.json();
       if(!response.ok)throw new Error(data.error||'Please try again.');
       waiting.textContent=data.answer;
