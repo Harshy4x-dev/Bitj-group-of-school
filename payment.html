@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#101d35"><title>School Fees Payment | BITJ Group of Schools</title><link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet"><link rel="stylesheet" href="styles.css"><style>
+.pay-wrap{max-width:760px;margin:auto;padding:65px 6% 90px}.pay-card{background:#fffdf8;border:1px solid #ded8cb;padding:clamp(22px,5vw,42px);margin-top:25px}.pay-card h2{font:600 34px 'Cormorant Garamond',serif;color:#101d35;margin:0 0 8px}.pay-intro{font-size:11px;line-height:1.8;color:#69717c}.pay-form{display:grid;gap:9px;margin-top:25px}.pay-form label{font-size:9px;font-weight:800;color:#101d35;margin-top:8px}.pay-form input,.pay-form select{width:100%;padding:13px;border:1px solid #d7d3ca;background:white;font:11px Manrope,sans-serif;color:#101d35}.pay-choice{display:grid;grid-template-columns:1fr 1fr;gap:10px}.pay-choice label{display:flex;align-items:center;gap:9px;border:1px solid #d7d3ca;padding:13px;margin:0;font-size:10px}.pay-choice input{width:auto}.pay-total{background:#f0eadf;padding:17px;margin:12px 0;color:#101d35}.pay-total strong{display:block;font:600 32px 'Cormorant Garamond',serif}.pay-bank{background:#101d35;color:white;padding:18px;line-height:1.9;font-size:11px}.pay-bank strong{color:#e4c987}.pay-status{font-size:10px;line-height:1.8;color:#52634e;min-height:18px}.pay-submit{border:0;background:#101d35;color:white;padding:15px 20px;font:800 10px Manrope,sans-serif}.pay-submit:disabled{opacity:.5}@media(max-width:520px){.pay-choice{grid-template-columns:1fr}}
+</style></head><body><div class="announcement">BITJ GROUP OF SCHOOLS <a href="portal.html">School portal ↗</a></div><header class="site-header"><a class="brand" href="index.html"><span class="brand-mark">B<span>✦</span></span><span class="brand-copy"><strong>BITJ</strong><small>GROUP OF SCHOOLS</small></span></a><nav class="main-nav"><a href="index.html">Home</a><a href="portal.html">School portal</a><a href="contact.html">Contact</a></nav></header>
+<main><section class="portal-hero" style="display:block"><p class="eyebrow"><span></span> SCHOOL FINANCE</p><h1>School fees <em>payment.</em></h1><p>Choose full or part payment, make a bank transfer and submit your receipt for school verification.</p></section><div class="pay-wrap"><div class="pay-card"><h2>Submit a fee payment</h2><p class="pay-intro">Enter the student's details exactly as registered with the school. Payment is not confirmed until the bursary/admin team verifies the transfer.</p><form id="paymentForm" class="pay-form">
+<label for="studentName">Student's full name</label><input id="studentName" maxlength="120" required autocomplete="name" placeholder="Enter student's full name">
+<label for="className">Class</label><select id="className" required><option value="">Loading available classes…</option></select>
+<label>Payment option</label><div class="pay-choice"><label><input type="radio" name="paymentType" value="full" checked> Full payment</label><label><input type="radio" name="paymentType" value="part"> Part payment</label></div>
+<div class="pay-total"><small>School fees for selected class</small><strong id="feeAmount">—</strong><small id="paymentHint">Full school fees will be payable.</small></div>
+<div id="partAmountWrap" hidden><label for="partAmount">Amount you are paying (₦10,000 up to full fees)</label><input id="partAmount" type="number" min="10000" step="100" inputmode="numeric" placeholder="Enter amount"></div>
+<label>Transfer to the school's account</label><div id="bankDetails" class="pay-bank">Loading school account details…</div>
+<label for="payerName">Name of person making transfer</label><input id="payerName" maxlength="120" required placeholder="Parent / guardian / student name">
+<label for="transferRef">Transfer reference (if available)</label><input id="transferRef" maxlength="100" placeholder="Bank transaction reference">
+<label for="receiptFile">Upload transfer receipt (image or PDF, max 5MB)</label><input id="receiptFile" type="file" accept="image/jpeg,image/png,image/webp,application/pdf" required>
+<div class="pay-total"><small>Amount being submitted</small><strong id="payableAmount">—</strong></div>
+<p class="pay-intro">Your receipt and details will be sent privately to the school administrator. Do not upload unrelated documents.</p>
+<button class="pay-submit" id="paySubmit" type="submit">Submit payment for verification ↗</button><p id="payStatus" class="pay-status" role="status" aria-live="polite"></p></form></div></div></main><footer class="site-footer"><a class="footer-brand" href="index.html">BITJ <span>GROUP OF SCHOOLS</span></a><p>Your Light Shall Never Cease To Shine</p><div class="footer-bottom"><span>© <span id="year"></span> BITJ Group of Schools</span><span>Created with ❤️ by <a href="https://paxora.icu">Paxora</a></span></div></footer>
+<script type="module">
+import {initializeApp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import {getFirestore,doc,getDoc,setDoc,serverTimestamp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+import {getStorage,ref,uploadBytes} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-storage.js";
+import {firebaseConfig} from "./firebase-config.js";
+const app=initializeApp(firebaseConfig),db=getFirestore(app),storage=getStorage(app);
+const form=document.getElementById("paymentForm"),classSelect=document.getElementById("className"),feeAmount=document.getElementById("feeAmount"),payable=document.getElementById("payableAmount"),hint=document.getElementById("paymentHint"),partWrap=document.getElementById("partAmountWrap"),partInput=document.getElementById("partAmount"),bank=document.getElementById("bankDetails"),status=document.getElementById("payStatus"),submit=document.getElementById("paySubmit");
+let settings=null,fee=0;
+const money=n=>"₦"+Number(n||0).toLocaleString("en-NG");
+function selectedType(){return form.querySelector('input[name="paymentType"]:checked')?.value||"full"}
+function refresh(){
+ const type=selectedType();partWrap.hidden=type!=="part";feeAmount.textContent=fee?money(fee):"Not set";
+ let amount=type==="full"?fee:Number(partInput.value||0);
+ if(type==="part"&&amount>fee){partInput.setCustomValidity("Part payment cannot exceed the school fees.");}else{partInput.setCustomValidity("");}
+ hint.textContent=type==="full"?"Full school fees will be payable.":"Choose any amount from ₦10,000 up to the full school fees.";
+ payable.textContent=amount>=10000&&amount<=fee?money(amount):"—";
+}
+function loadClass(){
+ const key=classSelect.value;fee=Number(settings?.classFees?.[key]||0);refresh();
+}
+try{
+ const snap=await getDoc(doc(db,"schoolSettings","paymentSettings"));settings=snap.exists()?snap.data():null;
+ classSelect.innerHTML='<option value="">Select your class</option>';
+ Object.entries(settings?.classFees||{}).filter(([k,v])=>k&&Number(v)>0).sort(([a],[b])=>a.localeCompare(b)).forEach(([name])=>{const o=document.createElement("option");o.value=name;o.textContent=name;classSelect.appendChild(o)});
+ if(!classSelect.options.length||classSelect.options.length===1){classSelect.innerHTML='<option value="">Fees have not been configured yet</option>';}
+ const b=settings?.bank||{};bank.innerHTML="";
+ [["Bank",b.bankName],["Account name",b.accountName],["Account number",b.accountNumber]].forEach(([label,value])=>{const row=document.createElement("div");row.textContent=label+": "+(value||"Not configured");bank.appendChild(row)});
+ if(!settings)status.textContent="The school has not published fee schedules yet. Please check again later.";
+}catch(e){classSelect.innerHTML='<option value="">Could not load fee schedule</option>';status.textContent="Could not load school payment settings. Please refresh or contact the school.";}
+classSelect.addEventListener("change",loadClass);form.querySelectorAll('input[name="paymentType"]').forEach(x=>x.addEventListener("change",refresh));partInput.addEventListener("input",refresh);
+form.addEventListener("submit",async e=>{
+ e.preventDefault();status.textContent="";
+ const name=document.getElementById("studentName").value.trim(),className=classSelect.value,type=selectedType(),amount=type==="full"?fee:Number(partInput.value),payer=document.getElementById("payerName").value.trim(),transferRef=document.getElementById("transferRef").value.trim(),file=document.getElementById("receiptFile").files[0];
+ if(!settings||!fee||!name||!className){status.textContent="Please complete the student details. The school fee for this class must be configured.";return;}
+ if(type==="part"&&(amount<10000||amount>fee)){status.textContent="Part payment must be at least ₦10,000 and cannot exceed the full school fees.";return;}
+ if(!file||file.size>5*1024*1024||!["image/jpeg","image/png","image/webp","application/pdf"].includes(file.type)){status.textContent="Upload a JPG, PNG, WEBP or PDF receipt no larger than 5MB.";return;}
+ submit.disabled=true;status.textContent="Uploading receipt and submitting payment…";
+ try{
+  const paymentRef=doc(db,"payments");const receiptPath="payment-receipts/"+paymentRef.id+"/"+file.name.replace(/[^a-zA-Z0-9._-]/g,"_");
+  await uploadBytes(ref(storage,receiptPath),file,{contentType:file.type});
+  await setDoc(paymentRef,{studentName:name,className,paymentType:type,amount,feeAmount:fee,payerName:payer,transferReference:transferRef,receiptPath,status:"pending",submittedAt:serverTimestamp()});
+  form.reset();fee=0;feeAmount.textContent="—";payable.textContent="—";status.textContent="Payment submitted successfully. Keep your transfer reference; the school will verify your receipt.";
+ }catch(err){status.textContent="Submission failed. Please try again or contact the school office. "+(err.code||"");}
+ finally{submit.disabled=false;}
+});
+document.getElementById("year").textContent=new Date().getFullYear();refresh();
+</script></body></html>
