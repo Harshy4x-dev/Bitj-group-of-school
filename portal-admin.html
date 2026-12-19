@@ -22,7 +22,7 @@
 <section class="admin-module-card" id="academics"><span>MODULE 04 / ACADEMIC RECORDS</span><h2>Academics & results</h2><p>Planned tools: class and subject setup, assessment entry, result review, report cards and approval workflow.</p><div class="module-status">NOT CONNECTED · NO RESULTS STORED</div></section>
 <section class="admin-module-card" id="fees"><span>MODULE 05 / FINANCE</span><h2>Fees & payments</h2><p>Planned tools: school-approved fee schedules, student statements, payment reconciliation and receipt records. No payment gateway is connected.</p><div class="module-status">NOT CONNECTED · NO PAYMENT DATA</div></section>
 <section class="admin-module-card" id="admissions"><span>MODULE 06 / ENROLMENT</span><h2>Admissions enquiries</h2><p>New enquiries submitted through the public admissions page appear here. Review each enquiry and update its follow-up status.</p><div class="notice-list-heading"><strong>Enquiry inbox</strong><button id="refreshAdmissions" type="button">Refresh</button></div><div id="admissionsList" class="notice-list"><p>Loading admissions enquiries…</p></div></section>
-<section class="admin-module-card" id="announcements"><span>MODULE 07 / COMMUNICATION</span><h2>Publish a school notice</h2><p>Notices posted here are saved in BITJ Firestore and can be read by verified school accounts.</p><form id="noticeForm" class="notice-form"><label for="noticeTitle">Notice title</label><input id="noticeTitle" maxlength="100" required placeholder="e.g. Mid-term break notice"><label for="noticeBody">Message</label><textarea id="noticeBody" maxlength="3000" required placeholder="Write the notice for the school community"></textarea><button class="button button-navy" type="submit">Publish notice ↗</button><p id="noticeStatus" role="status" aria-live="polite"></p></form><div class="notice-list-heading"><strong>Published notices</strong><button id="refreshNotices" type="button">Refresh</button></div><div id="noticeList" class="notice-list"><p>Loading notices…</p></div></section>
+<section class="admin-module-card" id="announcements"><span>MODULE 07 / COMMUNICATION</span><h2>Publish school news & announcements</h2><p>Publish here and the update appears publicly on the BITJ website. Only the verified school administrator can manage posts.</p><form id="noticeForm" class="notice-form"><label for="noticeType">Post type</label><select id="noticeType" required><option value="announcement">School announcement</option><option value="news">School news / event</option></select><label for="noticeTitle">Headline</label><input id="noticeTitle" maxlength="120" required placeholder="Enter a clear headline"><label for="noticeImage">Photo URL (optional)</label><input id="noticeImage" type="url" maxlength="1000" placeholder="https://…"><label for="noticeBody">Full story / message</label><textarea id="noticeBody" maxlength="5000" required placeholder="Write the school news or announcement"></textarea><button class="button button-navy" type="submit">Publish to website ↗</button><p id="noticeStatus" role="status" aria-live="polite"></p></form><div class="notice-list-heading"><strong>Published notices</strong><button id="refreshNotices" type="button">Refresh</button></div><div id="noticeList" class="notice-list"><p>Loading notices…</p></div></section>
 </div>
 <div class="admin-next-step" id="settings"><p class="eyebrow"><span></span> PORTAL SETTINGS & SAFEGUARDS</p><h2>Define access<br><em>before launch.</em></h2><p>These setup items must be agreed by BITJ leadership before any real learner or staff information is added.</p><div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px;text-align:left;margin:22px 0"><article style="border:1px solid rgba(201,164,91,.35);padding:16px"><strong>Administrator access</strong><p>Named school-approved administrators, secure sign-in and account recovery.</p></article><article style="border:1px solid rgba(201,164,91,.35);padding:16px"><strong>Role permissions</strong><p>Separate access for leadership, teachers, bursary, parents/guardians and learners.</p></article><article style="border:1px solid rgba(201,164,91,.35);padding:16px"><strong>Data protection</strong><p>Agree what data is collected, who can view it, retention periods and correction process.</p></article><article style="border:1px solid rgba(201,164,91,.35);padding:16px"><strong>Operational policies</strong><p>Approval flow for results, payment reconciliation, notices and account deactivation.</p></article></div><p><strong>Still preview-only:</strong> no accounts, policies, or records have been configured by this interface.</p><a class="button button-gold" href="mailto:btgroupofschools01@gmail.com?subject=BITJ%20Portal%20Backend%20Setup">Discuss portal setup <span>↗</span></a></div>
 </section></main><footer class="site-footer"><span>© <span id="year"></span> BITJ Group of Schools</span><span>Created with ❤️ by <a href="https://paxora.icu" target="_blank" rel="noopener">Paxora</a></span></footer><script src="script.js"></script><script type="module">
@@ -56,6 +56,7 @@ onAuthStateChanged(auth,async user=>{
    notices.forEach(notice=>{
     const card=document.createElement("article");card.className="notice-item";
     const title=document.createElement("strong");title.textContent=notice.title||"Untitled notice";
+    const type=document.createElement("small");type.textContent=(notice.type==="news"?"SCHOOL NEWS":"ANNOUNCEMENT")+(notice.category?" · "+notice.category.toUpperCase():"");
     const body=document.createElement("p");body.textContent=notice.message||"";
     const meta=document.createElement("small");meta.textContent=notice.createdAt?.toDate?notice.createdAt.toDate().toLocaleString():"Recently published";
     const remove=document.createElement("button");remove.type="button";remove.className="notice-delete";remove.textContent="Delete notice";
@@ -65,7 +66,7 @@ onAuthStateChanged(auth,async user=>{
      try{await deleteDoc(doc(db,"announcements",notice.id));await loadNotices();}
      catch(error){remove.disabled=false;alert("Could not delete notice: "+error.message);}
     });
-    card.append(title,body,meta,remove);noticeList.appendChild(card);
+    card.append(type,title,body,meta,remove);noticeList.appendChild(card);
    });
   }catch(error){noticeList.textContent="Could not load notices: "+error.message;}
  };
@@ -73,12 +74,15 @@ onAuthStateChanged(auth,async user=>{
   event.preventDefault();
   const title=document.getElementById("noticeTitle").value.trim();
   const message=document.getElementById("noticeBody").value.trim();
+  const type=document.getElementById("noticeType").value;
+  const imageUrl=document.getElementById("noticeImage").value.trim();
   if(!title||!message)return;
+  if(imageUrl && !/^https:\/\//i.test(imageUrl)){noticeStatus.textContent="Photo URL must begin with https://";return;}
   const submit=noticeForm.querySelector("button[type=submit]");
   submit.disabled=true;noticeStatus.textContent="Publishing…";
   try{
-   await addDoc(collection(db,"announcements"),{title,message,audience:"all",createdBy:user.uid,createdAt:serverTimestamp()});
-   noticeForm.reset();noticeStatus.textContent="Notice published successfully.";
+   await addDoc(collection(db,"announcements"),{title,message,type,imageUrl:imageUrl||"",audience:"public",status:"published",createdBy:user.uid,createdAt:serverTimestamp()});
+   noticeForm.reset();noticeStatus.textContent="Published. It will appear on the public website.";
    await loadNotices();
   }catch(error){noticeStatus.textContent="Could not publish: "+error.message;}
   finally{submit.disabled=false;}
