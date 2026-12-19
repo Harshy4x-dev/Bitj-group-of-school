@@ -16,7 +16,7 @@ const APP_SHELL = [
   '/faq.html',
   '/family-guide.html',
   '/portal.html',
-  '/portal-admin.html',
+  '/portal-admin.html','/speak-up.html','/safeguarding-admin.html',
   '/owner-login.html',
   '/firebase-config.js'
 ];
