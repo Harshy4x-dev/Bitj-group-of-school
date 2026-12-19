@@ -68,6 +68,7 @@ service cloud.firestore {
         && request.resource.data.amount is number && request.resource.data.amount >= 10000
         && request.resource.data.feeAmount is number && request.resource.data.feeAmount >= 10000
         && request.resource.data.amount <= request.resource.data.feeAmount
+        && request.resource.data.amount == (request.resource.data.paymentType == "full" ? request.resource.data.feeAmount : request.resource.data.amount)
         && request.resource.data.payerName is string && request.resource.data.payerName.size() >= 2 && request.resource.data.payerName.size() <= 120
         && request.resource.data.transferReference is string && request.resource.data.transferReference.size() <= 100
         && request.resource.data.receiptPath is string && request.resource.data.receiptPath.matches("payment-receipts/" + paymentId + "/[^/]+")
