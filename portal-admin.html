@@ -25,4 +25,26 @@
 <section class="admin-module-card" id="announcements"><span>MODULE 07 / COMMUNICATION</span><h2>Announcements</h2><p>Planned tools: school notices, audience selection, publication approvals and message history.</p><div class="module-status">NOT CONNECTED · NO NOTICES PUBLISHED</div></section>
 </div>
 <div class="admin-next-step" id="settings"><p class="eyebrow"><span></span> PORTAL SETTINGS & SAFEGUARDS</p><h2>Define access<br><em>before launch.</em></h2><p>These setup items must be agreed by BITJ leadership before any real learner or staff information is added.</p><div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px;text-align:left;margin:22px 0"><article style="border:1px solid rgba(201,164,91,.35);padding:16px"><strong>Administrator access</strong><p>Named school-approved administrators, secure sign-in and account recovery.</p></article><article style="border:1px solid rgba(201,164,91,.35);padding:16px"><strong>Role permissions</strong><p>Separate access for leadership, teachers, bursary, parents/guardians and learners.</p></article><article style="border:1px solid rgba(201,164,91,.35);padding:16px"><strong>Data protection</strong><p>Agree what data is collected, who can view it, retention periods and correction process.</p></article><article style="border:1px solid rgba(201,164,91,.35);padding:16px"><strong>Operational policies</strong><p>Approval flow for results, payment reconciliation, notices and account deactivation.</p></article></div><p><strong>Still preview-only:</strong> no accounts, policies, or records have been configured by this interface.</p><a class="button button-gold" href="mailto:btgroupofschools01@gmail.com?subject=BITJ%20Portal%20Backend%20Setup">Discuss portal setup <span>↗</span></a></div>
-</section></main><footer class="site-footer"><span>© <span id="year"></span> BITJ Group of Schools</span><span>Created with ❤️ by <a href="https://paxora.icu" target="_blank" rel="noopener">Paxora</a></span></footer><script src="script.js"></script></body></html>
+</section></main><footer class="site-footer"><span>© <span id="year"></span> BITJ Group of Schools</span><span>Created with ❤️ by <a href="https://paxora.icu" target="_blank" rel="noopener">Paxora</a></span></footer><script src="script.js"></script><script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import { getAuth, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+import { firebaseConfig } from "./firebase-config.js";
+const app=initializeApp(firebaseConfig);
+const auth=getAuth(app);
+document.body.style.visibility="hidden";
+onAuthStateChanged(auth,async user=>{
+ if(!user || user.email!=="btgroupofschools01@gmail.com" || !user.emailVerified){
+  if(user) await signOut(auth);
+  window.location.replace("owner-login.html");
+  return;
+ }
+ document.body.style.visibility="visible";
+ const header=document.querySelector(".portal-admin-header > div");
+ if(header){
+  const logout=document.createElement("button");
+  logout.type="button";logout.textContent="Sign out";logout.style.cssText="margin-left:14px;padding:10px 14px;border:1px solid #c9a45b;background:transparent;color:inherit;font:700 10px Manrope,sans-serif;cursor:pointer";
+  logout.addEventListener("click",async()=>{await signOut(auth);window.location.replace("owner-login.html")});
+  header.appendChild(logout);
+ }
+});
+</script></body></html>
