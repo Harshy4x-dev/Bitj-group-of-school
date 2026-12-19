@@ -1,120 +1,75 @@
 rules_version = '2';
-
 service cloud.firestore {
   match /databases/{database}/documents {
-    function signedIn() {
-      return request.auth != null;
-    }
+    function signedIn() { return request.auth != null; }
+    function verifiedEmail() { return signedIn() && request.auth.token.email_verified == true; }
+    function isOwner() { return verifiedEmail() && request.auth.token.email == "btgroupofschools01@gmail.com"; }
+    function ownUser(uid) { return signedIn() && request.auth.uid == uid; }
 
-    function verifiedEmail() {
-      return signedIn() && request.auth.token.email_verified == true;
-    }
-
-    function isOwner() {
-      return verifiedEmail()
-        && request.auth.token.email == "btgroupofschools01@gmail.com";
-    }
-
-    function ownUser(uid) {
-      return signedIn() && request.auth.uid == uid;
-    }
-
-    // A user may read their own profile. Profile creation is restricted to
-    // a pending parent account; users cannot self-assign staff/admin roles.
     match /users/{uid} {
       allow read: if ownUser(uid) || isOwner();
       allow create: if ownUser(uid)
-        && request.resource.data.keys().hasOnly([
-          "uid", "email", "fullName", "role", "status", "createdAt"
-        ])
+        && request.resource.data.keys().hasOnly(["uid","email","fullName","role","status","createdAt"])
         && request.resource.data.uid == uid
         && request.resource.data.email == request.auth.token.email
         && request.resource.data.role == "parent"
         && request.resource.data.status == "pending";
-      allow update: if isOwner()
-        || (ownUser(uid)
-          && request.resource.data.diff(resource.data).affectedKeys()
-            .hasOnly(["fullName"]));
+      allow update: if isOwner() || (ownUser(uid) && request.resource.data.diff(resource.data).affectedKeys().hasOnly(["fullName"]));
       allow delete: if isOwner();
     }
 
-    // Public admissions enquiries contain contact details only; no document uploads.
     match /admissionEnquiries/{enquiryId} {
-      allow create: if request.resource.data.keys().hasOnly([
-          "guardianName", "phone", "email", "learnerFirstName",
-          "level", "classInterested", "message", "status", "createdAt"
-        ])
-        && request.resource.data.guardianName is string
-        && request.resource.data.guardianName.size() > 1
-        && request.resource.data.guardianName.size() <= 120
-        && request.resource.data.phone is string
-        && request.resource.data.phone.size() >= 7
-        && request.resource.data.phone.size() <= 30
-        && request.resource.data.email is string
-        && request.resource.data.email.size() <= 254
+      allow create: if request.resource.data.keys().hasOnly(["guardianName","phone","email","learnerFirstName","level","classInterested","message","status","createdAt"])
+        && request.resource.data.guardianName is string && request.resource.data.guardianName.size() > 1 && request.resource.data.guardianName.size() <= 120
+        && request.resource.data.phone is string && request.resource.data.phone.size() >= 7 && request.resource.data.phone.size() <= 30
+        && request.resource.data.email is string && request.resource.data.email.size() <= 254
         && request.resource.data.learnerFirstName is string
-        && request.resource.data.level in ["Primary", "Secondary"]
+        && request.resource.data.level in ["Primary","Secondary"]
         && request.resource.data.classInterested is string
-        && request.resource.data.message is string
-        && request.resource.data.message.size() > 0
-        && request.resource.data.message.size() <= 3000
+        && request.resource.data.message is string && request.resource.data.message.size() > 0 && request.resource.data.message.size() <= 3000
         && request.resource.data.status == "new";
       allow read, update, delete: if isOwner();
     }
 
-    // Admissions applications: authenticated, verified users can submit.
-    // School owner alone can review/update/delete applications.
     match /admissions/{applicationId} {
-      allow create: if verifiedEmail()
-        && request.resource.data.applicantUid == request.auth.uid
-        && request.resource.data.status == "submitted";
-      allow read: if isOwner()
-        || (verifiedEmail()
-          && resource.data.applicantUid == request.auth.uid);
+      allow create: if verifiedEmail() && request.resource.data.applicantUid == request.auth.uid && request.resource.data.status == "submitted";
+      allow read: if isOwner() || (verifiedEmail() && resource.data.applicantUid == request.auth.uid);
       allow update, delete: if isOwner();
     }
 
-    // School operational collections are owner-only until detailed
-    // role/parent-child/staff assignment rules are implemented and tested.
-    match /students/{id} {
-      allow read, write: if isOwner();
+    // Confidential safeguarding reports: anyone may submit, but only the verified school owner can read or manage them.
+    // No public read, edit, or delete access is granted.
+    match /safeguardingReports/{reportId} {
+      allow create: if request.resource.data.keys().hasOnly([
+          "category","location","when","details","immediateDanger","anonymous",
+          "reporterName","reporterContact","status","createdAt"
+        ])
+        && request.resource.data.category is string && request.resource.data.category.size() > 0 && request.resource.data.category.size() <= 80
+        && request.resource.data.location is string && request.resource.data.location.size() <= 100
+        && request.resource.data.when is string && request.resource.data.when.size() <= 80
+        && request.resource.data.details is string && request.resource.data.details.size() >= 10 && request.resource.data.details.size() <= 3000
+        && request.resource.data.immediateDanger in ["Yes","No","Not sure"]
+        && request.resource.data.anonymous is bool
+        && request.resource.data.reporterName is string && request.resource.data.reporterName.size() <= 80
+        && request.resource.data.reporterContact is string && request.resource.data.reporterContact.size() <= 120
+        && request.resource.data.status == "new";
+      allow read, update, delete: if isOwner();
     }
-    match /staff/{id} {
-      allow read, write: if isOwner();
-    }
-    match /classes/{id} {
-      allow read, write: if isOwner();
-    }
-    match /subjects/{id} {
-      allow read, write: if isOwner();
-    }
-    match /attendance/{id} {
-      allow read, write: if isOwner();
-    }
-    match /results/{id} {
-      allow read, write: if isOwner();
-    }
-    match /assignments/{id} {
-      allow read, write: if isOwner();
-    }
-    match /fees/{id} {
-      allow read, write: if isOwner();
-    }
-    match /payments/{id} {
-      allow read, write: if isOwner();
-    }
+
+    match /students/{id} { allow read, write: if isOwner(); }
+    match /staff/{id} { allow read, write: if isOwner(); }
+    match /classes/{id} { allow read, write: if isOwner(); }
+    match /subjects/{id} { allow read, write: if isOwner(); }
+    match /attendance/{id} { allow read, write: if isOwner(); }
+    match /results/{id} { allow read, write: if isOwner(); }
+    match /assignments/{id} { allow read, write: if isOwner(); }
+    match /fees/{id} { allow read, write: if isOwner(); }
+    match /payments/{id} { allow read, write: if isOwner(); }
     match /announcements/{id} {
-      // Public school news and announcements are intentionally readable by everyone.
       allow read: if true;
       allow create, update, delete: if isOwner();
     }
-    match /messages/{id} {
-      allow read, write: if isOwner();
-    }
-
-    // Default deny for every unlisted collection and document.
-    match /{document=**} {
-      allow read, write: if false;
-    }
+    match /messages/{id} { allow read, write: if isOwner(); }
+    match /{document=**} { allow read, write: if false; }
   }
 }
