@@ -1,4 +1,4 @@
-const CACHE_NAME = 'bitj-schools-v12';
+const CACHE_NAME = 'bitj-schools-v13';
 const APP_SHELL = [
   '/',
   '/index.html',
@@ -16,7 +16,8 @@ const APP_SHELL = [
   '/faq.html',
   '/family-guide.html',
   '/portal.html',
-  '/portal-admin.html','/speak-up.html','/safeguarding-admin.html',
+  '/portal-admin.html',
+  '/payment.html','/speak-up.html','/safeguarding-admin.html',
   '/owner-login.html',
   '/firebase-config.js'
 ];
