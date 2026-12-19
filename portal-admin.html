@@ -21,14 +21,14 @@
 <section class="admin-module-card" id="attendance"><span>MODULE 03 / DAILY REGISTER</span><h2>Attendance</h2><p>Planned tools: class registers, attendance summaries, authorised corrections and parent visibility settings.</p><div class="module-status">NOT CONNECTED · NO ATTENDANCE RECORDS</div></section>
 <section class="admin-module-card" id="academics"><span>MODULE 04 / ACADEMIC RECORDS</span><h2>Academics & results</h2><p>Planned tools: class and subject setup, assessment entry, result review, report cards and approval workflow.</p><div class="module-status">NOT CONNECTED · NO RESULTS STORED</div></section>
 <section class="admin-module-card" id="fees"><span>MODULE 05 / FINANCE</span><h2>Fees & payments</h2><p>Planned tools: school-approved fee schedules, student statements, payment reconciliation and receipt records. No payment gateway is connected.</p><div class="module-status">NOT CONNECTED · NO PAYMENT DATA</div></section>
-<section class="admin-module-card" id="admissions"><span>MODULE 06 / ENROLMENT</span><h2>Admissions applications</h2><p>Planned tools: application review, admissions status tracking, document checklist and enrolment handover.</p><div class="module-status">NOT CONNECTED · NO APPLICATIONS</div></section>
+<section class="admin-module-card" id="admissions"><span>MODULE 06 / ENROLMENT</span><h2>Admissions enquiries</h2><p>New enquiries submitted through the public admissions page appear here. Review each enquiry and update its follow-up status.</p><div class="notice-list-heading"><strong>Enquiry inbox</strong><button id="refreshAdmissions" type="button">Refresh</button></div><div id="admissionsList" class="notice-list"><p>Loading admissions enquiries…</p></div></section>
 <section class="admin-module-card" id="announcements"><span>MODULE 07 / COMMUNICATION</span><h2>Publish a school notice</h2><p>Notices posted here are saved in BITJ Firestore and can be read by verified school accounts.</p><form id="noticeForm" class="notice-form"><label for="noticeTitle">Notice title</label><input id="noticeTitle" maxlength="100" required placeholder="e.g. Mid-term break notice"><label for="noticeBody">Message</label><textarea id="noticeBody" maxlength="3000" required placeholder="Write the notice for the school community"></textarea><button class="button button-navy" type="submit">Publish notice ↗</button><p id="noticeStatus" role="status" aria-live="polite"></p></form><div class="notice-list-heading"><strong>Published notices</strong><button id="refreshNotices" type="button">Refresh</button></div><div id="noticeList" class="notice-list"><p>Loading notices…</p></div></section>
 </div>
 <div class="admin-next-step" id="settings"><p class="eyebrow"><span></span> PORTAL SETTINGS & SAFEGUARDS</p><h2>Define access<br><em>before launch.</em></h2><p>These setup items must be agreed by BITJ leadership before any real learner or staff information is added.</p><div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px;text-align:left;margin:22px 0"><article style="border:1px solid rgba(201,164,91,.35);padding:16px"><strong>Administrator access</strong><p>Named school-approved administrators, secure sign-in and account recovery.</p></article><article style="border:1px solid rgba(201,164,91,.35);padding:16px"><strong>Role permissions</strong><p>Separate access for leadership, teachers, bursary, parents/guardians and learners.</p></article><article style="border:1px solid rgba(201,164,91,.35);padding:16px"><strong>Data protection</strong><p>Agree what data is collected, who can view it, retention periods and correction process.</p></article><article style="border:1px solid rgba(201,164,91,.35);padding:16px"><strong>Operational policies</strong><p>Approval flow for results, payment reconciliation, notices and account deactivation.</p></article></div><p><strong>Still preview-only:</strong> no accounts, policies, or records have been configured by this interface.</p><a class="button button-gold" href="mailto:btgroupofschools01@gmail.com?subject=BITJ%20Portal%20Backend%20Setup">Discuss portal setup <span>↗</span></a></div>
 </section></main><footer class="site-footer"><span>© <span id="year"></span> BITJ Group of Schools</span><span>Created with ❤️ by <a href="https://paxora.icu" target="_blank" rel="noopener">Paxora</a></span></footer><script src="script.js"></script><script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 import { getAuth, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
-import { getFirestore, collection, addDoc, getDocs, deleteDoc, doc, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+import { getFirestore, collection, addDoc, getDocs, deleteDoc, doc, serverTimestamp, updateDoc } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 import { firebaseConfig } from "./firebase-config.js";
 const app=initializeApp(firebaseConfig);
 const auth=getAuth(app);
@@ -84,7 +84,35 @@ onAuthStateChanged(auth,async user=>{
   finally{submit.disabled=false;}
  });
  refreshNotices?.addEventListener("click",loadNotices);
- await loadNotices();
+ const admissionsList=document.getElementById("admissionsList");
+ const loadAdmissions=async()=>{
+  admissionsList.textContent="Loading admissions enquiries…";
+  try{
+   const snapshot=await getDocs(collection(db,"admissionEnquiries"));
+   const enquiries=snapshot.docs.map(item=>({id:item.id,...item.data()}));
+   enquiries.sort((a,b)=>(b.createdAt?.seconds||0)-(a.createdAt?.seconds||0));
+   admissionsList.replaceChildren();
+   if(!enquiries.length){admissionsList.textContent="No admissions enquiries received yet.";return;}
+   enquiries.forEach(item=>{
+    const card=document.createElement("article");card.className="notice-item";
+    const heading=document.createElement("strong");heading.textContent=(item.guardianName||"Parent/guardian")+" — "+(item.level||"");
+    const details=document.createElement("p");
+    details.textContent="Learner: "+(item.learnerFirstName||"Not provided")+"\nClass: "+(item.classInterested||"Not specified")+"\nPhone: "+(item.phone||"")+"\nEmail: "+(item.email||"")+"\nEnquiry: "+(item.message||"");
+    const meta=document.createElement("small");meta.textContent="Received: "+(item.createdAt?.toDate?item.createdAt.toDate().toLocaleString():"Date pending")+" · Status: "+(item.status||"new");
+    const controls=document.createElement("div");controls.style.cssText="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:10px";
+    const status=document.createElement("select");
+    ["new","contacted","visit_scheduled","closed"].forEach(value=>{const option=document.createElement("option");option.value=value;option.textContent=({new:"New",contacted:"Contacted",visit_scheduled:"Visit scheduled",closed:"Closed"})[value];status.appendChild(option)});
+    status.value=["new","contacted","visit_scheduled","closed"].includes(item.status)?item.status:"new";
+    const save=document.createElement("button");save.type="button";save.className="notice-delete";save.style.color="#80652e";save.textContent="Save status";
+    save.addEventListener("click",async()=>{save.disabled=true;try{await updateDoc(doc(db,"admissionEnquiries",item.id),{status:status.value});meta.textContent="Status updated: "+status.options[status.selectedIndex].text;}catch(error){alert("Could not update status: "+error.message);}finally{save.disabled=false;}});
+    const remove=document.createElement("button");remove.type="button";remove.className="notice-delete";remove.textContent="Delete";
+    remove.addEventListener("click",async()=>{if(!confirm("Permanently delete this enquiry?"))return;remove.disabled=true;try{await deleteDoc(doc(db,"admissionEnquiries",item.id));await loadAdmissions();}catch(error){remove.disabled=false;alert("Could not delete enquiry: "+error.message);}});
+    controls.append(status,save,remove);card.append(heading,details,meta,controls);admissionsList.appendChild(card);
+   });
+  }catch(error){admissionsList.textContent="Could not load enquiries: "+error.message;}
+ };
+ document.getElementById("refreshAdmissions")?.addEventListener("click",loadAdmissions);
+ await Promise.all([loadNotices(),loadAdmissions()]);
  const header=document.querySelector(".portal-admin-header > div");
  if(header){
   const logout=document.createElement("button");
