@@ -33,7 +33,39 @@
 <p class="owner-note" id="ownerNotice" role="status">Secure sign-in is not activated yet. Firebase Authentication setup is required before this form can grant access. This page does not store or verify your passcode.</p>
 <div class="owner-footer"><a href="portal-admin.html">Dashboard preview</a> · <a href="index.html">Public website</a></div>
 </main>
-<script>
-document.getElementById('ownerLoginForm').addEventListener('submit',function(event){event.preventDefault();document.getElementById('ownerNotice').textContent='Authentication is not configured yet. Your passcode was not sent or saved. Please complete the Firebase setup to activate owner access.'});
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import { getAuth, signInWithEmailAndPassword, sendPasswordResetEmail } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+import { firebaseConfig } from "./firebase-config.js";
+const app=initializeApp(firebaseConfig);
+const auth=getAuth(app);
+const form=document.getElementById("ownerLoginForm");
+const notice=document.getElementById("ownerNotice");
+const emailInput=document.getElementById("ownerEmail");
+const passInput=document.getElementById("ownerPasscode");
+const button=form.querySelector("button");
+const reset=document.createElement("button");
+reset.type="button";reset.textContent="RESET PASSWORD";reset.style.marginTop="10px";
+form.appendChild(reset);
+reset.addEventListener("click",async()=>{
+ const email=emailInput.value.trim().toLowerCase();
+ if(email!=="btgroupofschools01@gmail.com"){notice.textContent="Password reset is available only for the official BITJ owner email.";return;}
+ try{await sendPasswordResetEmail(auth,email);notice.textContent="Password reset email sent. Check the inbox and spam folder."}
+ catch(e){notice.textContent=e.code==="auth/user-not-found"?"Owner account has not been created in Firebase yet.":"Unable to send reset email. Please check the email and Firebase settings."}
+});
+form.addEventListener("submit",async event=>{
+ event.preventDefault();
+ const email=emailInput.value.trim().toLowerCase();
+ if(email!=="btgroupofschools01@gmail.com"){notice.textContent="Only the official school owner email is permitted here.";return;}
+ button.disabled=true;button.textContent="SIGNING IN…";
+ try{
+  const credential=await signInWithEmailAndPassword(auth,email,passInput.value);
+  if(!credential.user.emailVerified){notice.textContent="Please verify the owner email first. Check your inbox and spam folder.";button.disabled=false;button.textContent="CONTINUE TO DASHBOARD ↗";return;}
+  window.location.replace("portal-admin.html");
+ }catch(e){
+  notice.textContent= e.code==="auth/invalid-credential"?"Email or password is incorrect, or the owner account has not been created.":e.code==="auth/too-many-requests"?"Too many attempts. Try again later.":"Sign-in failed. Check Firebase Authentication setup.";
+  button.disabled=false;button.textContent="CONTINUE TO DASHBOARD ↗";
+ }
+});
 </script>
 </body></html>
