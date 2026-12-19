@@ -3,7 +3,7 @@ const APP_SHELL = [
   '/',
   '/index.html',
   '/styles.css',
-  '/script.js',\n  '/api/assistant',
+  '/script.js',
   '/manifest.webmanifest',
   '/assets/bitj-logo.svg',
   '/assets/bitj-official-logo.png',
