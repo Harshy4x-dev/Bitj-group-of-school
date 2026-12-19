@@ -53,9 +53,16 @@ form.addEventListener("submit",async e=>{
  if(!file||file.size>5*1024*1024||!["image/jpeg","image/png","image/webp","application/pdf"].includes(file.type)){status.textContent="Upload a JPG, PNG, WEBP or PDF receipt no larger than 5MB.";return;}
  submit.disabled=true;status.textContent="Uploading receipt and submitting payment…";
  try{
-  const paymentRef=doc(db,"payments");const receiptPath="payment-receipts/"+paymentRef.id+"/"+file.name.replace(/[^a-zA-Z0-9._-]/g,"_");
-  await uploadBytes(ref(storage,receiptPath),file,{contentType:file.type});
+  const paymentRef=doc(db,"payments");const safeFileName=file.name.replace(/[^a-zA-Z0-9._-]/g,"_");const receiptPath="payment-receipts/"+paymentRef.id+"/"+safeFileName;
+  // Create the pending payment record first. Storage rules then require this
+  // exact record and receipt path before allowing the receipt upload.
   await setDoc(paymentRef,{studentName:name,className,paymentType:type,amount,feeAmount:fee,payerName:payer,transferReference:transferRef,receiptPath,status:"pending",submittedAt:serverTimestamp()});
+  try{
+   await uploadBytes(ref(storage,receiptPath),file,{contentType:file.type});
+  }catch(uploadError){
+   status.textContent="Your payment details were recorded, but the receipt upload failed. Please contact the school office and quote reference "+paymentRef.id+".";
+   return;
+  }
   form.reset();fee=0;feeAmount.textContent="—";payable.textContent="—";status.textContent="Payment submitted successfully. Keep your transfer reference; the school will verify your receipt.";
  }catch(err){status.textContent="Submission failed. Please try again or contact the school office. "+(err.code||"");}
  finally{submit.disabled=false;}
