@@ -1,4 +1,4 @@
-const CACHE_NAME = 'bitj-schools-v6';
+const CACHE_NAME = 'bitj-schools-v7';
 const APP_SHELL = [
   '/',
   '/index.html',
@@ -15,7 +15,10 @@ const APP_SHELL = [
   '/contact.html',
   '/faq.html',
   '/family-guide.html',
-  '/portal.html'
+  '/portal.html',
+  '/portal-admin.html',
+  '/owner-login.html',
+  '/firebase-config.js'
 ];
 
 self.addEventListener('install', (event) => {
