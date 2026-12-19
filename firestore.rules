@@ -104,7 +104,8 @@ service cloud.firestore {
       allow read, write: if isOwner();
     }
     match /announcements/{id} {
-      allow read: if verifiedEmail();
+      // Public school news and announcements are intentionally readable by everyone.
+      allow read: if true;
       allow create, update, delete: if isOwner();
     }
     match /messages/{id} {
