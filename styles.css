@@ -193,3 +193,7 @@ main section[id]{scroll-margin-top:100px}
 .bitj-ai-form{display:flex;gap:8px;padding:10px 14px 8px}.bitj-ai-form textarea{resize:none;flex:1;min-width:0;border:1px solid #d8d0c2;background:#fff;padding:11px;font:11px/1.5 var(--sans);color:#17243a}.bitj-ai-form button{border:0;background:#b18a48;color:#fff;padding:0 14px;font-size:10px;font-weight:800}
 .bitj-ai-note{margin:0;padding:0 14px 12px;font-size:8px;color:#7d8188}
 @media(max-width:520px){.bitj-ai{right:13px;bottom:14px}.bitj-ai-launch{padding:13px 16px}.bitj-ai-panel{bottom:60px;right:-2px;height:min(540px,calc(100dvh - 100px))}}
+
+
+/* BITJ learning companion profile and guided study controls */
+.bitj-ai-profile{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:10px 14px 4px;background:#f4efe5}.bitj-ai-profile label{display:grid;gap:4px;font-size:8px;font-weight:800;letter-spacing:.06em;color:#596171}.bitj-ai-profile label:last-child{grid-column:1/-1}.bitj-ai-profile select,.bitj-ai-profile input{width:100%;min-width:0;border:1px solid #d8d0c2;background:#fff;color:#17243a;padding:8px;font:10px var(--sans);border-radius:0}.bitj-ai-tools{flex-wrap:wrap}.bitj-ai-tools button{padding:7px 9px}.bitj-ai-starters{display:flex;gap:6px;overflow-x:auto;padding:7px 14px 3px}.bitj-ai-starters button{flex:0 0 auto;border:1px solid #d9c9a9;background:#fffaf0;color:#6c5733;padding:7px 9px;font-size:8px;font-weight:700}.bitj-ai-form button:disabled{opacity:.55;cursor:wait}@media(max-width:520px){.bitj-ai-profile{grid-template-columns:1fr 1fr}.bitj-ai-starters{padding-bottom:7px}}
