@@ -6,8 +6,21 @@ service firebase.storage {
         && request.auth.token.email_verified == true
         && request.auth.token.email == "btgroupofschools01@gmail.com";
     }
+
+    function hasPendingPayment(paymentId, fileName) {
+      let payment = firestore.get(
+        /databases/(default)/documents/payments/$(paymentId)
+      ).data;
+      return payment.status == "pending"
+        && payment.receiptPath == "payment-receipts/" + paymentId + "/" + fileName;
+    }
+
     match /payment-receipts/{paymentId}/{fileName} {
-      allow create: if request.resource.size < 5 * 1024 * 1024
+      // A receipt can only be uploaded for an existing pending payment record
+      // whose receiptPath exactly matches this object path.
+      allow create: if hasPendingPayment(paymentId, fileName)
+        && request.resource.size > 0
+        && request.resource.size <= 5 * 1024 * 1024
         && request.resource.contentType.matches("image/(jpeg|png|webp)|application/pdf");
       allow read: if isOwner();
       allow update, delete: if isOwner();
