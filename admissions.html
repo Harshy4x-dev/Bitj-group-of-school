@@ -27,7 +27,7 @@
 <section class="admission-hero"><p class="eyebrow"><span></span> JOIN THE BITJ COMMUNITY</p><h1>Begin with<br><em>an enquiry.</em></h1><p>Thank you for considering BITJ Group of Schools. Send us an enquiry and our school team can guide you on current class availability, entry requirements and the official admissions process.</p><div class="admission-faq-link"><a href="faq.html">Have questions? Visit our FAQ page ↗</a></div></section>
 <section class="admission-content" id="enquiry">
 <aside class="admission-aside"><div class="section-kicker">A BRIGHTER JOURNEY STARTS HERE</div><h2>Let’s take the<br>next step <em>together.</em></h2><p>We welcome enquiries relating to Primary and Secondary education. Please contact the school directly to confirm available classes and obtain the latest admissions information.</p><div class="admission-contact"><span>CALL THE SCHOOL</span><p><a href="tel:07032699949">0703 269 9949</a><br><a href="tel:09033307778">0903 330 7778</a></p><span>EMAIL</span><p><a href="mailto:btgroupofschools01@gmail.com">btgroupofschools01@gmail.com</a></p><span>VISIT</span><p>109 Road G, Idafa,<br>Ikorodu, Lagos, Nigeria</p></div></aside>
-<form class="enquiry-form" id="admissionsForm"><h2>Admissions enquiry</h2><p class="form-intro">Complete the fields below. When you submit, your email app will open with your enquiry prepared for the school.</p>
+<form class="enquiry-form" id="admissionsForm"><h2>Admissions enquiry</h2><p class="form-intro">Complete the fields below. Your enquiry will be securely sent to the school admissions dashboard.</p>
 <div class="form-grid">
 <div class="field"><label for="guardian">Parent / guardian name *</label><input id="guardian" name="guardian" autocomplete="name" required></div>
 <div class="field"><label for="phone">Phone number *</label><input id="phone" name="phone" type="tel" autocomplete="tel" required></div>
@@ -36,15 +36,40 @@
 <div class="field"><label for="level">Interested in *</label><select id="level" name="level" required><option value="">Choose a level</option><option>Primary</option><option>Secondary</option></select></div>
 <div class="field full"><label for="class">Class being considered (optional)</label><input id="class" name="class" placeholder="e.g. Primary 3 or JSS 1"></div>
 <div class="field full"><label for="message">Your enquiry *</label><textarea id="message" name="message" placeholder="Tell us what you would like to know..." required></textarea></div>
-</div><button class="button button-navy form-submit" type="submit">Prepare email enquiry <span>↗</span></button>
-<p class="privacy-note">Please share only the information needed for this initial enquiry. Read our <a href="privacy.html">privacy notice</a>. Do not include sensitive documents or medical information here. This form opens an email draft; it does not submit or store an application on this website.</p><p class="form-status" id="formStatus" role="status">Your email draft should now be open. Please review and send it to complete your enquiry.</p></form>
+</div><button class="button button-navy form-submit" type="submit">Submit admissions enquiry <span>↗</span></button>
+<p class="privacy-note">Please share only the information needed for this initial enquiry. Read our <a href="privacy.html">privacy notice</a>. Do not include sensitive documents or medical information here. This form stores an initial enquiry for the school admissions team. Do not include sensitive documents or medical information.</p><p class="form-status" id="formStatus" role="status">Your enquiry has been submitted to BITJ. The admissions team can now review it.</p></form>
 </section></main>
 <footer class="site-footer"><a class="footer-brand" href="index.html">BITJ <span>GROUP OF SCHOOLS</span></a><p>Your Light Shall Never Cease To Shine</p><div class="footer-links"><a href="index.html">Home</a><a href="academics.html">Academics</a><a href="admissions.html">Admissions</a><a href="school-life.html">School Life</a><a href="news-events.html">News & Events</a><a href="faq.html">FAQs</a><a href="family-guide.html">Family Guide</a><a href="policies.html">Policies</a><a href="contact.html">Contact</a><a href="privacy.html">Privacy</a><a href="portal.html">School Portal</a></div><div class="footer-bottom"><span>© <span id="year"></span> BITJ Group of Schools. All rights reserved.</span><span>Created with ❤️ by <a href="https://paxora.icu" target="_blank" rel="noopener">Paxora</a></span><a href="index.html">BACK TO HOME ↑</a></div></footer>
-<script src="script.js"></script><script>
-document.getElementById('admissionsForm').addEventListener('submit',function(event){
-event.preventDefault();if(!this.reportValidity())return;const data=new FormData(this);
-const lines=['Admissions enquiry','','Parent / guardian: '+data.get('guardian'),'Phone: '+data.get('phone'),'Email: '+data.get('email'),'Learner first name: '+(data.get('learner')||'Not provided'),'Interested in: '+data.get('level'),'Class: '+(data.get('class')||'Not provided'),'','Message: '+data.get('message')];
-const subject=encodeURIComponent('Admissions Enquiry - BITJ Group of Schools');const body=encodeURIComponent(lines.join('\n'));
-document.getElementById('formStatus').style.display='block';window.location.href='mailto:btgroupofschools01@gmail.com?subject='+subject+'&body='+body;
+<script src="script.js"></script><script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import { getFirestore, collection, addDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+import { firebaseConfig } from "./firebase-config.js";
+const app=initializeApp(firebaseConfig);
+const db=getFirestore(app);
+const form=document.getElementById("admissionsForm");
+form.addEventListener("submit",async event=>{
+ event.preventDefault();if(!form.reportValidity())return;
+ const data=new FormData(form);
+ const payload={
+  guardianName:String(data.get("guardian")||"").trim(),
+  phone:String(data.get("phone")||"").trim(),
+  email:String(data.get("email")||"").trim().toLowerCase(),
+  learnerFirstName:String(data.get("learner")||"").trim(),
+  level:String(data.get("level")||"").trim(),
+  classInterested:String(data.get("class")||"").trim(),
+  message:String(data.get("message")||"").trim(),
+  status:"new",createdAt:serverTimestamp()
+ };
+ const button=form.querySelector('button[type="submit"]');
+ const status=document.getElementById("formStatus");
+ button.disabled=true;button.textContent="Submitting…";status.style.display="block";status.textContent="Sending your enquiry securely…";
+ try{
+  await addDoc(collection(db,"admissionEnquiries"),payload);
+  form.reset();status.textContent="Thank you. Your enquiry has been submitted successfully. The school admissions team will contact you.";
+  button.textContent="Enquiry submitted";
+ }catch(error){
+  status.textContent="We could not submit your enquiry. Please call 0703 269 9949 or email btgroupofschools01@gmail.com. ("+error.code+")";
+  button.disabled=false;button.innerHTML='Submit admissions enquiry <span>↗</span>';
+ }
 });
 </script></body></html>
