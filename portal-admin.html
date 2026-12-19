@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><meta name="theme-color" content="#101d35"><meta name="description" content="BITJ school portal administration dashboard preview."><title>Portal Administration | BITJ Group of Schools</title><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet"><link rel="stylesheet" href="styles.css"><style>.admin-module-sections{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin:24px 0 32px}.admin-module-card{scroll-margin-top:25px;background:#fffdf8;border:1px solid rgba(23,34,56,.12);padding:25px 24px;min-height:210px}.admin-module-card>span{font-size:8px;font-weight:800;letter-spacing:.16em;color:#a98643}.admin-module-card h2{font-family:"Cormorant Garamond",Georgia,serif;font-size:30px;color:#101d35;margin:13px 0 10px}.admin-module-card p{font-size:10px;line-height:1.9;color:#727985;margin:0 0 18px}.module-status{display:inline-block;background:#f1eee6;color:#777d86;font-size:8px;font-weight:800;letter-spacing:.08em;padding:9px 10px}.admin-module-card:target{border-color:#c9a45b;box-shadow:0 0 0 2px rgba(201,164,91,.13)}@media(max-width:700px){.admin-module-sections{grid-template-columns:1fr}}</style>  <meta name="theme-color" content="#101d35">
+<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><meta name="theme-color" content="#101d35"><meta name="description" content="BITJ school portal administration dashboard preview."><title>Portal Administration | BITJ Group of Schools</title><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet"><link rel="stylesheet" href="styles.css"><style>.admin-module-sections{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin:24px 0 32px}.admin-module-card{scroll-margin-top:25px;background:#fffdf8;border:1px solid rgba(23,34,56,.12);padding:25px 24px;min-height:210px}.admin-module-card>span{font-size:8px;font-weight:800;letter-spacing:.16em;color:#a98643}.admin-module-card h2{font-family:"Cormorant Garamond",Georgia,serif;font-size:30px;color:#101d35;margin:13px 0 10px}.admin-module-card p{font-size:10px;line-height:1.9;color:#727985;margin:0 0 18px}.module-status{display:inline-block;background:#f1eee6;color:#777d86;font-size:8px;font-weight:800;letter-spacing:.08em;padding:9px 10px}.admin-module-card:target{border-color:#c9a45b;box-shadow:0 0 0 2px rgba(201,164,91,.13)}@media(max-width:700px){.admin-module-sections{grid-template-columns:1fr}}.notice-form{display:grid;gap:9px;margin:18px 0 25px}.notice-form label{font-size:9px;font-weight:800;color:#101d35}.notice-form input,.notice-form textarea{width:100%;padding:12px;border:1px solid #d8dce2;background:#fff;font:500 11px Manrope,sans-serif}.notice-form textarea{min-height:100px;resize:vertical}.notice-form button{justify-self:start;margin-top:6px}.notice-form #noticeStatus{font-size:10px;line-height:1.6;color:#47664e}.notice-list-heading{display:flex;justify-content:space-between;align-items:center;border-top:1px solid #e4e1d9;padding-top:16px;font-size:11px}.notice-list-heading button{border:0;background:transparent;color:#8b6d35;font:800 9px Manrope,sans-serif;cursor:pointer}.notice-item{padding:14px 0;border-bottom:1px solid #e8e5de}.notice-item strong{display:block;font-size:12px;color:#101d35}.notice-item p{font-size:10px;line-height:1.7;color:#69717c;white-space:pre-wrap}.notice-item small{font-size:8px;color:#8b9098}.notice-delete{border:0;background:transparent;color:#a13f36;font:800 9px Manrope,sans-serif;padding:6px 0;cursor:pointer}</style>  <meta name="theme-color" content="#101d35">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="BITJ Schools">
@@ -22,15 +22,17 @@
 <section class="admin-module-card" id="academics"><span>MODULE 04 / ACADEMIC RECORDS</span><h2>Academics & results</h2><p>Planned tools: class and subject setup, assessment entry, result review, report cards and approval workflow.</p><div class="module-status">NOT CONNECTED · NO RESULTS STORED</div></section>
 <section class="admin-module-card" id="fees"><span>MODULE 05 / FINANCE</span><h2>Fees & payments</h2><p>Planned tools: school-approved fee schedules, student statements, payment reconciliation and receipt records. No payment gateway is connected.</p><div class="module-status">NOT CONNECTED · NO PAYMENT DATA</div></section>
 <section class="admin-module-card" id="admissions"><span>MODULE 06 / ENROLMENT</span><h2>Admissions applications</h2><p>Planned tools: application review, admissions status tracking, document checklist and enrolment handover.</p><div class="module-status">NOT CONNECTED · NO APPLICATIONS</div></section>
-<section class="admin-module-card" id="announcements"><span>MODULE 07 / COMMUNICATION</span><h2>Announcements</h2><p>Planned tools: school notices, audience selection, publication approvals and message history.</p><div class="module-status">NOT CONNECTED · NO NOTICES PUBLISHED</div></section>
+<section class="admin-module-card" id="announcements"><span>MODULE 07 / COMMUNICATION</span><h2>Publish a school notice</h2><p>Notices posted here are saved in BITJ Firestore and can be read by verified school accounts.</p><form id="noticeForm" class="notice-form"><label for="noticeTitle">Notice title</label><input id="noticeTitle" maxlength="100" required placeholder="e.g. Mid-term break notice"><label for="noticeBody">Message</label><textarea id="noticeBody" maxlength="3000" required placeholder="Write the notice for the school community"></textarea><button class="button button-navy" type="submit">Publish notice ↗</button><p id="noticeStatus" role="status" aria-live="polite"></p></form><div class="notice-list-heading"><strong>Published notices</strong><button id="refreshNotices" type="button">Refresh</button></div><div id="noticeList" class="notice-list"><p>Loading notices…</p></div></section>
 </div>
 <div class="admin-next-step" id="settings"><p class="eyebrow"><span></span> PORTAL SETTINGS & SAFEGUARDS</p><h2>Define access<br><em>before launch.</em></h2><p>These setup items must be agreed by BITJ leadership before any real learner or staff information is added.</p><div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px;text-align:left;margin:22px 0"><article style="border:1px solid rgba(201,164,91,.35);padding:16px"><strong>Administrator access</strong><p>Named school-approved administrators, secure sign-in and account recovery.</p></article><article style="border:1px solid rgba(201,164,91,.35);padding:16px"><strong>Role permissions</strong><p>Separate access for leadership, teachers, bursary, parents/guardians and learners.</p></article><article style="border:1px solid rgba(201,164,91,.35);padding:16px"><strong>Data protection</strong><p>Agree what data is collected, who can view it, retention periods and correction process.</p></article><article style="border:1px solid rgba(201,164,91,.35);padding:16px"><strong>Operational policies</strong><p>Approval flow for results, payment reconciliation, notices and account deactivation.</p></article></div><p><strong>Still preview-only:</strong> no accounts, policies, or records have been configured by this interface.</p><a class="button button-gold" href="mailto:btgroupofschools01@gmail.com?subject=BITJ%20Portal%20Backend%20Setup">Discuss portal setup <span>↗</span></a></div>
 </section></main><footer class="site-footer"><span>© <span id="year"></span> BITJ Group of Schools</span><span>Created with ❤️ by <a href="https://paxora.icu" target="_blank" rel="noopener">Paxora</a></span></footer><script src="script.js"></script><script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 import { getAuth, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+import { getFirestore, collection, addDoc, getDocs, deleteDoc, doc, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 import { firebaseConfig } from "./firebase-config.js";
 const app=initializeApp(firebaseConfig);
 const auth=getAuth(app);
+const db=getFirestore(app);
 document.body.style.visibility="hidden";
 onAuthStateChanged(auth,async user=>{
  if(!user || user.email!=="btgroupofschools01@gmail.com" || !user.emailVerified){
@@ -39,6 +41,50 @@ onAuthStateChanged(auth,async user=>{
   return;
  }
  document.body.style.visibility="visible";
+ const noticeForm=document.getElementById("noticeForm");
+ const noticeStatus=document.getElementById("noticeStatus");
+ const noticeList=document.getElementById("noticeList");
+ const refreshNotices=document.getElementById("refreshNotices");
+ const loadNotices=async()=>{
+  noticeList.textContent="Loading notices…";
+  try{
+   const snapshot=await getDocs(collection(db,"announcements"));
+   const notices=snapshot.docs.map(item=>({id:item.id,...item.data()}));
+   notices.sort((a,b)=>(b.createdAt?.seconds||0)-(a.createdAt?.seconds||0));
+   noticeList.replaceChildren();
+   if(!notices.length){noticeList.textContent="No notices have been published yet.";return;}
+   notices.forEach(notice=>{
+    const card=document.createElement("article");card.className="notice-item";
+    const title=document.createElement("strong");title.textContent=notice.title||"Untitled notice";
+    const body=document.createElement("p");body.textContent=notice.message||"";
+    const meta=document.createElement("small");meta.textContent=notice.createdAt?.toDate?notice.createdAt.toDate().toLocaleString():"Recently published";
+    const remove=document.createElement("button");remove.type="button";remove.className="notice-delete";remove.textContent="Delete notice";
+    remove.addEventListener("click",async()=>{
+     if(!confirm("Delete this school notice?"))return;
+     remove.disabled=true;
+     try{await deleteDoc(doc(db,"announcements",notice.id));await loadNotices();}
+     catch(error){remove.disabled=false;alert("Could not delete notice: "+error.message);}
+    });
+    card.append(title,body,meta,remove);noticeList.appendChild(card);
+   });
+  }catch(error){noticeList.textContent="Could not load notices: "+error.message;}
+ };
+ noticeForm?.addEventListener("submit",async event=>{
+  event.preventDefault();
+  const title=document.getElementById("noticeTitle").value.trim();
+  const message=document.getElementById("noticeBody").value.trim();
+  if(!title||!message)return;
+  const submit=noticeForm.querySelector("button[type=submit]");
+  submit.disabled=true;noticeStatus.textContent="Publishing…";
+  try{
+   await addDoc(collection(db,"announcements"),{title,message,audience:"all",createdBy:user.uid,createdAt:serverTimestamp()});
+   noticeForm.reset();noticeStatus.textContent="Notice published successfully.";
+   await loadNotices();
+  }catch(error){noticeStatus.textContent="Could not publish: "+error.message;}
+  finally{submit.disabled=false;}
+ });
+ refreshNotices?.addEventListener("click",loadNotices);
+ await loadNotices();
  const header=document.querySelector(".portal-admin-header > div");
  if(header){
   const logout=document.createElement("button");
