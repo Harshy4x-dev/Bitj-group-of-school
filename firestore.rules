@@ -56,6 +56,25 @@ service cloud.firestore {
       allow read, update, delete: if isOwner();
     }
 
+    match /schoolSettings/{settingId} {
+      allow read: if settingId == "paymentSettings";
+      allow create, update, delete: if isOwner();
+    }
+    match /payments/{paymentId} {
+      allow create: if request.resource.data.keys().hasOnly(["studentName","className","paymentType","amount","feeAmount","payerName","transferReference","receiptPath","status","submittedAt"])
+        && request.resource.data.studentName is string && request.resource.data.studentName.size() >= 2 && request.resource.data.studentName.size() <= 120
+        && request.resource.data.className is string && request.resource.data.className.size() > 0 && request.resource.data.className.size() <= 60
+        && request.resource.data.paymentType in ["full","part"]
+        && request.resource.data.amount is number && request.resource.data.amount >= 10000
+        && request.resource.data.feeAmount is number && request.resource.data.feeAmount >= 10000
+        && request.resource.data.amount <= request.resource.data.feeAmount
+        && request.resource.data.payerName is string && request.resource.data.payerName.size() >= 2 && request.resource.data.payerName.size() <= 120
+        && request.resource.data.transferReference is string && request.resource.data.transferReference.size() <= 100
+        && request.resource.data.receiptPath is string && request.resource.data.receiptPath.matches("payment-receipts/" + paymentId + "/[^/]+")
+        && request.resource.data.status == "pending";
+      allow read, update, delete: if isOwner();
+    }
+
     match /students/{id} { allow read, write: if isOwner(); }
     match /staff/{id} { allow read, write: if isOwner(); }
     match /classes/{id} { allow read, write: if isOwner(); }
