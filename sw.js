@@ -1,4 +1,4 @@
-const CACHE_NAME = 'bitj-schools-v11';
+const CACHE_NAME = 'bitj-schools-v12';
 const APP_SHELL = [
   '/',
   '/index.html',
