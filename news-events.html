@@ -13,7 +13,7 @@
   <link rel="manifest" href="/manifest.webmanifest">
   <link rel="icon" type="image/png" sizes="192x192" href="/assets/bitj-app-icon-192.png">
   <link rel="apple-touch-icon" href="/assets/bitj-app-icon-192.png">
-</head>
+<style>.school-news-feed{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:18px;margin-top:30px}.school-news-card{background:#fffdf8;color:#172238;padding:24px;border:1px solid rgba(201,164,91,.25)}.school-news-card h3{font:600 27px "Cormorant Garamond",Georgia,serif;margin:12px 0 6px}.school-news-card small{font-size:10px;color:#7b8088}.school-news-card p{font-size:12px;line-height:1.85;white-space:pre-wrap;margin-top:15px}.school-news-card img{width:100%;max-height:260px;object-fit:cover;margin-top:15px}.school-news-card .news-status{font-size:9px;letter-spacing:.12em;color:#9a783e}</style></head>
 <body>
 <div class="announcement">Admissions enquiries are welcome <a href="admissions.html">Discover how to apply ↗</a></div>
 <header class="site-header"><a class="brand" href="index.html"><span class="brand-mark">B<span>✦</span></span><span class="brand-copy"><strong>BITJ</strong><small>GROUP OF SCHOOLS</small></span></a>
@@ -22,8 +22,33 @@
 <main>
 <section class="news-page-hero"><p class="eyebrow"><span></span> SCHOOL COMMUNITY / UPDATES</p><h1>News, notes<br>& <em>what’s next.</em></h1><p>Stay connected with important announcements, school information and community updates from BITJ Group of Schools.</p><a class="button button-gold" href="mailto:btgroupofschools01@gmail.com">Ask the school office <span>↗</span></a><div class="news-hero-foot">BITJ GROUP OF SCHOOLS · IKORODU, LAGOS</div></section>
 <section class="section-pad news-page-intro"><div class="section-kicker">01 / KEEP IN TOUCH</div><div class="news-page-grid"><h2>Stay in the<br><em>know.</em></h2><div><p class="lead">Clear communication helps families stay connected to school life.</p><p>For verified term dates, event schedules, school announcements, examination information or changes to routine, please contact the school office directly. This page will be a home for updates as official information becomes available.</p></div></div></section>
-<section class="news-updates section-pad"><div class="section-kicker light-kicker">02 / ANNOUNCEMENTS</div><h2>Updates from<br><em>the school.</em></h2><div class="news-empty"><span class="news-empty-icon">✳</span><div><span class="news-status">OFFICIAL UPDATES</span><h3>No announcements posted here yet.</h3><p>We are not displaying unverified dates or event details. Please reach out to the school for the latest information.</p><a href="mailto:btgroupofschools01@gmail.com">Contact the school office ↗</a></div></div></section>
+<section class="news-updates section-pad"><div class="section-kicker light-kicker">02 / ANNOUNCEMENTS</div><h2>Updates from<br><em>the school.</em></h2><div id="publicSchoolNews" class="school-news-feed" aria-live="polite"><p>Loading official school updates…</p></div></section>
 <section class="news-contact section-pad"><div><div class="section-kicker">03 / SCHOOL OFFICE</div><h2>Need an update<br><em>right now?</em></h2><p>Our contact details are available here for families and prospective parents.</p></div><div class="news-contact-details"><div><span>PHONE</span><p><a href="tel:07032699949">0703 269 9949</a><br><a href="tel:09033307778">0903 330 7778</a></p></div><div><span>EMAIL</span><p><a href="mailto:btgroupofschools01@gmail.com">btgroupofschools01@gmail.com</a></p></div><div><span>ADDRESS</span><p>109 Road G, Idafa,<br>Ikorodu, Lagos, Nigeria</p><a target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=109+Road+G%2C+Idafa%2C+Ikorodu%2C+Lagos">Get directions ↗</a></div></div></section>
 </main>
 <footer class="site-footer"><a class="footer-brand" href="index.html">BITJ <span>GROUP OF SCHOOLS</span></a><p>Your Light Shall Never Cease To Shine</p><div class="footer-links"><a href="index.html">Home</a><a href="academics.html">Academics</a><a href="admissions.html">Admissions</a><a href="school-life.html">School Life</a><a href="news-events.html">News & Events</a><a href="faq.html">FAQs</a><a href="family-guide.html">Family Guide</a><a href="policies.html">Policies</a><a href="contact.html">Contact</a><a href="privacy.html">Privacy</a><a href="portal.html">School Portal</a></div><div class="footer-bottom"><span>© <span id="year"></span> BITJ Group of Schools. All rights reserved.</span><span>Created with ❤️ by <a href="https://paxora.icu" target="_blank" rel="noopener">Paxora</a></span><a href="#">BACK TO TOP ↑</a></div></footer><script src="script.js"></script>
+<script type="module">
+import {initializeApp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import {getFirestore,collection,getDocs} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+import {firebaseConfig} from "./firebase-config.js";
+const db=getFirestore(initializeApp(firebaseConfig));
+const feed=document.getElementById("publicSchoolNews");
+const safeDate=value=>value?.toDate?value.toDate().toLocaleDateString("en-NG",{day:"numeric",month:"long",year:"numeric"}):"BITJ Group of Schools";
+try{
+ const snap=await getDocs(collection(db,"announcements"));
+ const posts=snap.docs.map(d=>({id:d.id,...d.data()})).filter(p=>p.status!=="draft"&&p.status!=="hidden");
+ posts.sort((a,b)=>(b.createdAt?.seconds||0)-(a.createdAt?.seconds||0));
+ feed.replaceChildren();
+ if(!posts.length){feed.textContent="No school news or announcements have been published yet. Please check back soon."; }
+ posts.forEach(post=>{
+  const card=document.createElement("article");card.className="school-news-card";
+  const type=document.createElement("span");type.className="news-status";type.textContent=post.type==="news"?"SCHOOL NEWS":"ANNOUNCEMENT";
+  const heading=document.createElement("h3");heading.textContent=post.title||"School update";
+  const date=document.createElement("small");date.textContent=safeDate(post.createdAt);
+  const body=document.createElement("p");body.textContent=post.message||"";
+  card.append(type,heading,date);
+  if(post.imageUrl&&/^https:\/\//i.test(post.imageUrl)){const img=document.createElement("img");img.src=post.imageUrl;img.alt=post.title||"BITJ school update";img.loading="lazy";card.appendChild(img);}
+  card.appendChild(body);feed.appendChild(card);
+ });
+}catch(error){feed.textContent="School updates are temporarily unavailable. Please contact the school office for verified information.";}
+</script>
 </body></html>
