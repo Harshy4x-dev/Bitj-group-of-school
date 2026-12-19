@@ -77,7 +77,7 @@
 
     <section class="school-life section-pad" id="life"><div class="section-kicker light-kicker">04 / BEYOND THE CLASSROOM</div><div class="life-layout"><div><h2>Growing in every<br><em>way that matters.</em></h2><p>School life is about more than lessons. It is also about friendship, discovery, confidence and the everyday experiences that help young people grow.</p></div><div class="life-feature"><div class="feature-symbol">✧</div><span>THE BITJ EXPERIENCE</span><h3>A place to learn.<br>A place to belong.</h3><p>Ask us about learning activities, school events and opportunities available to our pupils and students.</p><a href="contact.html">Talk to the school <b>↗</b></a></div></div></section>
 
-    <section class="news section-pad" id="news"><div class="section-kicker">05 / SCHOOL UPDATES</div><div class="news-heading"><h2>From our <em>community.</em></h2><p>Stay connected with announcements and important school information.</p></div><div class="news-placeholder"><span class="news-icon">✳</span><div><strong>School news and announcements</strong><p>For the latest updates, term information and event notices, please contact the school office.</p></div><a href="mailto:btgroupofschools01@gmail.com">Contact the office ↗</a></div></section>
+    <section class="news section-pad" id="news"><div class="section-kicker">05 / SCHOOL UPDATES</div><div class="news-heading"><h2>From our <em>community.</em></h2><p>Stay connected with announcements and important school information.</p></div><div id="homeSchoolNews" class="home-school-news"><p>Loading the latest school updates…</p></div><a class="under-link" href="news-events.html">View all school news & announcements ↗</a></section>
 
     <section class="contact section-pad" id="contact"><div class="section-kicker light-kicker">06 / GET IN TOUCH</div><div class="contact-grid"><div><h2>Let’s help your<br>child’s light <em>shine.</em></h2><p>Our team will be happy to hear from you and answer your questions.</p><a class="button button-gold" href="mailto:btgroupofschools01@gmail.com">Send us an email <span>↗</span></a></div><div class="contact-details"><div><span>VISIT US</span><p>109 Road G, Idafa,<br>Ikorodu, Lagos, Nigeria</p><a target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=109+Road+G%2C+Idafa%2C+Ikorodu%2C+Lagos">Get directions ↗</a></div><div><span>CALL US</span><p><a href="tel:07032699949">0703 269 9949</a><br><a href="tel:09033307778">0903 330 7778</a></p></div><div><span>EMAIL</span><p><a href="mailto:btgroupofschools01@gmail.com">btgroupofschools01@gmail.com</a></p></div></div></div></section>
   </main>
@@ -93,5 +93,19 @@
     <button type="button" class="bitj-ai-launch" aria-controls="bitj-ai-panel" aria-expanded="false"><span class="bitj-ai-spark">✦</span><span>Ask BITJ AI</span></button>
   </aside>
   <script src="script.js"></script>
+  <script type="module">
+  import {initializeApp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+  import {getFirestore,collection,getDocs} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+  import {firebaseConfig} from "./firebase-config.js";
+  const target=document.getElementById("homeSchoolNews");
+  try{
+   const db=getFirestore(initializeApp(firebaseConfig));const snap=await getDocs(collection(db,"announcements"));
+   const posts=snap.docs.map(d=>d.data()).filter(p=>p.status!=="draft"&&p.status!=="hidden").sort((a,b)=>(b.createdAt?.seconds||0)-(a.createdAt?.seconds||0)).slice(0,3);
+   target.replaceChildren();
+   if(!posts.length){target.textContent="No school updates have been published yet. Please check back soon.";}
+   posts.forEach(post=>{const card=document.createElement("article");card.className="home-school-news-card";const tag=document.createElement("span");tag.textContent=post.type==="news"?"SCHOOL NEWS":"ANNOUNCEMENT";const title=document.createElement("strong");title.textContent=post.title||"School update";const body=document.createElement("p");body.textContent=post.message||"";card.append(tag,title,body);target.appendChild(card);});
+  }catch(error){target.textContent="School updates are temporarily unavailable. Please visit News & Events or contact the school office.";}
+  </script>
+  <style>.home-school-news{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px;margin:25px 0}.home-school-news-card{background:#fffdf8;border:1px solid rgba(201,164,91,.35);padding:20px}.home-school-news-card span{display:block;color:#9a783e;font-size:8px;font-weight:800;letter-spacing:.12em;margin-bottom:12px}.home-school-news-card strong{display:block;color:#101d35;font-size:15px}.home-school-news-card p{color:#727985;font-size:11px;line-height:1.8;margin:10px 0 0;white-space:pre-wrap}</style>
 </body>
 </html>
