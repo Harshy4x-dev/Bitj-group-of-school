@@ -35,7 +35,7 @@
 </main>
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-import { getAuth, signInWithEmailAndPassword, sendPasswordResetEmail } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+import { getAuth, signInWithEmailAndPassword, sendPasswordResetEmail, sendEmailVerification } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 import { firebaseConfig } from "./firebase-config.js";
 const app=initializeApp(firebaseConfig);
 const auth=getAuth(app);
@@ -60,7 +60,7 @@ form.addEventListener("submit",async event=>{
  button.disabled=true;button.textContent="SIGNING IN…";
  try{
   const credential=await signInWithEmailAndPassword(auth,email,passInput.value);
-  if(!credential.user.emailVerified){notice.textContent="Please verify the owner email first. Check your inbox and spam folder.";button.disabled=false;button.textContent="CONTINUE TO DASHBOARD ↗";return;}
+  if(!credential.user.emailVerified){try{await sendEmailVerification(credential.user);notice.textContent="A verification email has been sent to the official owner address. Verify it, then sign in again.";}catch(e){notice.textContent="Email is not verified. Use the verification link in your inbox or spam folder.";}button.disabled=false;button.textContent="CONTINUE TO DASHBOARD ↗";return;}
   window.location.replace("portal-admin.html");
  }catch(e){
   notice.textContent= e.code==="auth/invalid-credential"?"Email or password is incorrect, or the owner account has not been created.":e.code==="auth/too-many-requests"?"Too many attempts. Try again later.":"Sign-in failed. Check Firebase Authentication setup.";
