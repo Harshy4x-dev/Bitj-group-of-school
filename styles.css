@@ -197,3 +197,24 @@ main section[id]{scroll-margin-top:100px}
 
 /* BITJ learning companion profile and guided study controls */
 .bitj-ai-profile{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:10px 14px 4px;background:#f4efe5}.bitj-ai-profile label{display:grid;gap:4px;font-size:8px;font-weight:800;letter-spacing:.06em;color:#596171}.bitj-ai-profile label:last-child{grid-column:1/-1}.bitj-ai-profile select,.bitj-ai-profile input{width:100%;min-width:0;border:1px solid #d8d0c2;background:#fff;color:#17243a;padding:8px;font:10px var(--sans);border-radius:0}.bitj-ai-tools{flex-wrap:wrap}.bitj-ai-tools button{padding:7px 9px}.bitj-ai-starters{display:flex;gap:6px;overflow-x:auto;padding:7px 14px 3px}.bitj-ai-starters button{flex:0 0 auto;border:1px solid #d9c9a9;background:#fffaf0;color:#6c5733;padding:7px 9px;font-size:8px;font-weight:700}.bitj-ai-form button:disabled{opacity:.55;cursor:wait}@media(max-width:520px){.bitj-ai-profile{grid-template-columns:1fr 1fr}.bitj-ai-starters{padding-bottom:7px}}
+
+/* Sale-ready responsive navigation and accessibility polish */
+@media (min-width: 801px) and (max-width: 1180px) {
+  .site-header { height: 76px; padding-left: 4%; padding-right: 4%; }
+  .brand-logo { width: 48px; height: 42px; }
+  .main-nav { gap: 13px; font-size: 9px; }
+  .main-nav .nav-contact { padding: 11px 13px; }
+}
+@media (min-width: 801px) and (max-width: 1040px) {
+  .menu-toggle { display: flex; width: 42px; height: 42px; border: 1px solid var(--line); background: transparent; flex-direction: column; align-items: center; justify-content: center; gap: 6px; }
+  .menu-toggle span { width: 17px; height: 1px; background: var(--navy); }
+  .main-nav { display: none; position: absolute; top: 75px; left: 0; right: 0; max-height: calc(100dvh - 75px); overflow-y: auto; background: var(--ivory); padding: 18px 5% 24px; flex-direction: column; align-items: stretch; gap: 0; border-bottom: 1px solid var(--line); }
+  .main-nav.open { display: flex; }
+  .main-nav > a { padding: 13px 0; border-bottom: 1px solid var(--line); }
+  .main-nav .nav-contact { margin-top: 10px; padding: 14px; }
+}
+:where(a,button,input,select,textarea):focus-visible { outline: 2px solid var(--gold); outline-offset: 3px; }
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
+}
