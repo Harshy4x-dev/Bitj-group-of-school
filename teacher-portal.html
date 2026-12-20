@@ -18,23 +18,25 @@
 <section id="dashboardView" class="hidden"><p class="teacher-kicker">BITJ STAFF WORKSPACE</p><h1>Hello,<br><em id="teacherName">Teacher</em></h1><p class="teacher-intro" id="teacherDetails">Your authenticated teacher workspace.</p><div class="teacher-grid">
 <article class="teacher-card"><span>01 / DIGITAL LEARNING</span><h2>Online classes</h2><p>View scheduled school lessons and join the meeting room published for your class.</p><a href="online-classes.html">VIEW CLASS SCHEDULE ↗</a></article>
 <article class="teacher-card"><span>02 / VIRTUAL CAMPUS</span><h2>Virtual classroom</h2><p>Explore the BITJ virtual campus, narrated lesson demonstration and student quiz preview.</p><a href="virtual-campus.html">OPEN VIRTUAL CAMPUS ↗</a></article>
-<article class="teacher-card"><span>03 / CLASS SUPPORT</span><h2>Lesson planning</h2><p>Prepare lesson notes, materials and class activities. Teacher-specific assignments will be enabled as the school records are configured.</p></article>
+<article class="teacher-card"><span>03 / DAILY REGISTER</span><h2>Mark attendance</h2><p>Record attendance for your assigned class. Entries are saved for school administration.</p><form id="attendanceForm" style="display:grid;gap:8px"><label for="attendanceStudent">Student full name</label><input id="attendanceStudent" required maxlength="120" placeholder="Student name" style="padding:11px"><label for="attendanceDate">Date</label><input id="attendanceDate" type="date" required style="padding:11px"><label for="attendanceStatus">Status</label><select id="attendanceStatus" required style="padding:11px"><option value="present">Present</option><option value="absent">Absent</option><option value="late">Late</option><option value="excused">Excused</option></select><button type="submit" class="teacher-action" id="attendanceSave">SAVE ATTENDANCE</button><p id="attendanceMessage" class="teacher-status" role="status"></p></form></article><article class="teacher-card"><span>03 / CLASS SUPPORT</span><h2>Lesson planning</h2><p>Prepare lesson notes, materials and class activities. Teacher-specific assignments will be enabled as the school records are configured.</p></article>
 <article class="teacher-card"><span>04 / ACCOUNT CONTROL</span><h2>Owner-managed access</h2><p>Your account and permissions are controlled by the school owner. If your access is removed, this portal will deny entry.</p></article>
 </div><p id="dashboardStatus" class="teacher-status" role="status"></p></section>
 </main></div>
 <script type="module">
 import {initializeApp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 import {getAuth,signInWithEmailAndPassword,onAuthStateChanged,signOut} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
-import {getFirestore,doc,getDoc} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+import {getFirestore,doc,getDoc,addDoc,collection,serverTimestamp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 import {firebaseConfig} from "./firebase-config.js";
 const app=initializeApp(firebaseConfig),auth=getAuth(app),db=getFirestore(app);
 const loginView=document.getElementById("loginView"),dashboardView=document.getElementById("dashboardView"),status=document.getElementById("loginStatus"),logout=document.getElementById("logout");
+let activeTeacherProfile=null;
 async function verifyTeacher(user){
  if(!user.emailVerified){await signOut(auth);status.textContent="Please verify your email address before teacher portal access.";return false;}
  try{
   const snap=await getDoc(doc(db,"staff",user.uid));
   if(!snap.exists()){await signOut(auth);status.textContent="No teacher profile is assigned to this account. Please contact the school owner.";return false;}
   const profile=snap.data();
+  activeTeacherProfile=profile;
   if(profile.role!=="teacher"||profile.status!=="active"||profile.uid!==user.uid){await signOut(auth);status.textContent="Teacher access is inactive or not authorised. Contact the school owner.";return false;}
   document.getElementById("teacherName").textContent=profile.fullName||profile.name||"Teacher";
   document.getElementById("teacherDetails").textContent="Signed in as "+user.email+(profile.classAssigned?" · Assigned class: "+profile.classAssigned:"")+" · Teacher access active.";
@@ -43,5 +45,7 @@ async function verifyTeacher(user){
 }
 document.getElementById("loginForm").addEventListener("submit",async e=>{e.preventDefault();const btn=document.getElementById("loginButton");btn.disabled=true;status.textContent="Authenticating…";try{const c=await signInWithEmailAndPassword(auth,document.getElementById("email").value.trim().toLowerCase(),document.getElementById("password").value);await verifyTeacher(c.user);}catch(err){status.textContent=err.code==="auth/invalid-credential"?"Email or password is incorrect.":"Sign-in failed. Check your account and Firebase Authentication settings.";}finally{btn.disabled=false;}});
 onAuthStateChanged(auth,user=>{if(user)verifyTeacher(user);else{loginView.classList.remove("hidden");dashboardView.classList.add("hidden");logout.classList.add("hidden");}});
+document.getElementById("attendanceDate").value=new Date().toISOString().slice(0,10);
+document.getElementById("attendanceForm").addEventListener("submit",async e=>{e.preventDefault();const msg=document.getElementById("attendanceMessage"),btn=document.getElementById("attendanceSave");if(!activeTeacherProfile||!activeTeacherProfile.classAssigned){msg.textContent="No class is assigned to your teacher account. Contact the school owner.";return;}btn.disabled=true;msg.textContent="Saving…";try{await addDoc(collection(db,"attendance"),{studentName:document.getElementById("attendanceStudent").value.trim(),className:activeTeacherProfile.classAssigned,date:document.getElementById("attendanceDate").value,status:document.getElementById("attendanceStatus").value,teacherUid:auth.currentUser.uid,teacherName:activeTeacherProfile.fullName||activeTeacherProfile.name||"Teacher",createdAt:serverTimestamp()});msg.textContent="Attendance saved.";document.getElementById("attendanceStudent").value="";}catch(err){msg.textContent="Save failed. Publish the updated Firestore rules and verify your teacher class assignment."; }finally{btn.disabled=false;}});
 logout.addEventListener("click",async()=>{await signOut(auth);});
 </script></body></html>
