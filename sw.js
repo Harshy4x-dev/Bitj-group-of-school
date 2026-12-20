@@ -1,10 +1,11 @@
-const CACHE_NAME = 'bitj-schools-v14';
+const CACHE_NAME = 'bitj-schools-v15';
 const APP_SHELL = [
   '/',
   '/index.html',
   '/styles.css',
   '/script.js',
   '/manifest.webmanifest',
+  '/admin.webmanifest',
   '/assets/bitj-logo.svg',
   '/assets/bitj-official-logo.png',
   '/assets/bitj-app-icon-192.png',
@@ -54,7 +55,8 @@ self.addEventListener('fetch', (event) => {
         caches.open(CACHE_NAME).then((cache) => cache.put(request, copy));
         return response;
       }).catch(async () => {
-        return (await caches.match(request)) || (await caches.match('/index.html'));
+        const adminRoute = url.pathname === '/owner-login.html' || url.pathname === '/portal-admin.html' || url.pathname === '/safeguarding-admin.html';
+        return (await caches.match(request)) || (await caches.match(adminRoute ? '/owner-login.html' : '/index.html'));
       })
     );
     return;
