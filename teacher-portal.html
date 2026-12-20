@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#101d35">
+<title>Teacher Portal | BITJ Group of Schools</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet"><link rel="stylesheet" href="styles.css">
+<style>
+.teacher-page{min-height:100vh;background:#101d35;color:#fff;padding:28px 18px;font-family:Manrope,sans-serif}.teacher-wrap{width:min(100%,900px);margin:auto}.teacher-top{display:flex;align-items:center;justify-content:space-between;gap:18px;margin-bottom:30px}.teacher-brand{display:flex;align-items:center;gap:12px;color:#fff;text-decoration:none}.teacher-mark{width:44px;height:44px;display:grid;place-items:center;background:#c9a45b;color:#101d35;font:700 25px Georgia}.teacher-brand strong{display:block;letter-spacing:.13em;font-size:13px}.teacher-brand small{display:block;color:#c9a45b;font-size:9px;letter-spacing:.14em;margin-top:4px}.teacher-panel{background:#fffdf8;color:#101d35;padding:clamp(22px,5vw,42px);border:1px solid #c9a45b55;box-shadow:0 22px 60px #0002}.teacher-panel h1{font:700 clamp(34px,7vw,52px)/1.04 'Cormorant Garamond',Georgia,serif;margin:8px 0 12px}.teacher-panel h1 em{color:#a98643}.teacher-kicker{font-size:10px;letter-spacing:.17em;color:#a98643;font-weight:800}.teacher-intro{font-size:12px;line-height:1.8;color:#6c7480;max-width:620px}.teacher-form{max-width:440px;margin-top:24px;display:grid;gap:9px}.teacher-form label{font-size:11px;font-weight:800;margin-top:8px}.teacher-form input{padding:13px;border:1px solid #d8d6cf;background:#fff;color:#101d35;font:13px Manrope,sans-serif}.teacher-form button,.teacher-action{margin-top:12px;padding:14px 16px;background:#c9a45b;color:#101d35;border:0;font:800 10px Manrope,sans-serif;letter-spacing:.08em;cursor:pointer;text-decoration:none;display:inline-block}.teacher-status{font-size:11px;line-height:1.7;color:#8b5e2d;white-space:pre-wrap}.teacher-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-top:24px}.teacher-card{border:1px solid #e6e1d7;padding:20px;background:#fff}.teacher-card span{font-size:9px;letter-spacing:.14em;color:#a98643;font-weight:800}.teacher-card h2{font:700 27px 'Cormorant Garamond',Georgia,serif;margin:8px 0}.teacher-card p{font-size:11px;line-height:1.8;color:#6c7480}.teacher-card a{font-size:10px;font-weight:800;color:#80652e}.teacher-logout{padding:10px 13px;background:transparent;border:1px solid #c9a45b;color:#fff;font:700 10px Manrope,sans-serif;cursor:pointer}.hidden{display:none!important}@media(max-width:600px){.teacher-grid{grid-template-columns:1fr}.teacher-top{align-items:flex-start}}
+</style></head>
+<body class="teacher-page">
+<div class="teacher-wrap">
+<header class="teacher-top"><a class="teacher-brand" href="index.html"><span class="teacher-mark">B✦</span><span><strong>BITJ</strong><small>TEACHER PORTAL</small></span></a><button id="logout" class="teacher-logout hidden" type="button">SIGN OUT</button></header>
+<main class="teacher-panel">
+<section id="loginView"><p class="teacher-kicker">STAFF ACCESS / SECURE SIGN-IN</p><h1>Welcome,<br><em>teacher.</em></h1><p class="teacher-intro">Sign in using the teacher account created and activated by the school owner. Teacher access is managed by BITJ leadership; staff self-registration is disabled.</p>
+<form id="loginForm" class="teacher-form"><label for="email">Official teacher email</label><input id="email" type="email" autocomplete="username" required placeholder="teacher@school.edu"><label for="password">Password</label><input id="password" type="password" autocomplete="current-password" required placeholder="Your password"><button id="loginButton" type="submit">SIGN IN TO TEACHER PORTAL ↗</button><p id="loginStatus" class="teacher-status" role="status"></p></form>
+<p class="teacher-intro">Need an account or access restored? Contact the school owner or office. <a href="mailto:btgroupofschools01@gmail.com?subject=Teacher%20Portal%20Access" style="color:#80652e;font-weight:800">Request assistance ↗</a></p></section>
+<section id="dashboardView" class="hidden"><p class="teacher-kicker">BITJ STAFF WORKSPACE</p><h1>Hello,<br><em id="teacherName">Teacher</em></h1><p class="teacher-intro" id="teacherDetails">Your authenticated teacher workspace.</p><div class="teacher-grid">
+<article class="teacher-card"><span>01 / DIGITAL LEARNING</span><h2>Online classes</h2><p>View scheduled school lessons and join the meeting room published for your class.</p><a href="online-classes.html">VIEW CLASS SCHEDULE ↗</a></article>
+<article class="teacher-card"><span>02 / VIRTUAL CAMPUS</span><h2>Virtual classroom</h2><p>Explore the BITJ virtual campus, narrated lesson demonstration and student quiz preview.</p><a href="virtual-campus.html">OPEN VIRTUAL CAMPUS ↗</a></article>
+<article class="teacher-card"><span>03 / CLASS SUPPORT</span><h2>Lesson planning</h2><p>Prepare lesson notes, materials and class activities. Teacher-specific assignments will be enabled as the school records are configured.</p></article>
+<article class="teacher-card"><span>04 / ACCOUNT CONTROL</span><h2>Owner-managed access</h2><p>Your account and permissions are controlled by the school owner. If your access is removed, this portal will deny entry.</p></article>
+</div><p id="dashboardStatus" class="teacher-status" role="status"></p></section>
+</main></div>
+<script type="module">
+import {initializeApp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import {getAuth,signInWithEmailAndPassword,onAuthStateChanged,signOut} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+import {getFirestore,doc,getDoc} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+import {firebaseConfig} from "./firebase-config.js";
+const app=initializeApp(firebaseConfig),auth=getAuth(app),db=getFirestore(app);
+const loginView=document.getElementById("loginView"),dashboardView=document.getElementById("dashboardView"),status=document.getElementById("loginStatus"),logout=document.getElementById("logout");
+async function verifyTeacher(user){
+ if(!user.emailVerified){await signOut(auth);status.textContent="Please verify your email address before teacher portal access.";return false;}
+ try{
+  const snap=await getDoc(doc(db,"staff",user.uid));
+  if(!snap.exists()){await signOut(auth);status.textContent="No teacher profile is assigned to this account. Please contact the school owner.";return false;}
+  const profile=snap.data();
+  if(profile.role!=="teacher"||profile.status!=="active"||profile.uid!==user.uid){await signOut(auth);status.textContent="Teacher access is inactive or not authorised. Contact the school owner.";return false;}
+  document.getElementById("teacherName").textContent=profile.fullName||profile.name||"Teacher";
+  document.getElementById("teacherDetails").textContent="Signed in as "+user.email+(profile.classAssigned?" · Assigned class: "+profile.classAssigned:"")+" · Teacher access active.";
+  loginView.classList.add("hidden");dashboardView.classList.remove("hidden");logout.classList.remove("hidden");return true;
+ }catch(e){await signOut(auth);status.textContent="Teacher profile could not be securely verified. Please ensure the school has published the updated Firestore rules.";return false;}
+}
+document.getElementById("loginForm").addEventListener("submit",async e=>{e.preventDefault();const btn=document.getElementById("loginButton");btn.disabled=true;status.textContent="Authenticating…";try{const c=await signInWithEmailAndPassword(auth,document.getElementById("email").value.trim().toLowerCase(),document.getElementById("password").value);await verifyTeacher(c.user);}catch(err){status.textContent=err.code==="auth/invalid-credential"?"Email or password is incorrect.":"Sign-in failed. Check your account and Firebase Authentication settings.";}finally{btn.disabled=false;}});
+onAuthStateChanged(auth,user=>{if(user)verifyTeacher(user);else{loginView.classList.remove("hidden");dashboardView.classList.add("hidden");logout.classList.add("hidden");}});
+logout.addEventListener("click",async()=>{await signOut(auth);});
+</script></body></html>
