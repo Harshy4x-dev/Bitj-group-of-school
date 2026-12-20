@@ -92,7 +92,7 @@ service cloud.firestore {
         && request.resource.data.teacherUid == request.auth.uid
         && get(/databases/$(database)/documents/staff/$(request.auth.uid)).data.role == "teacher"
         && get(/databases/$(database)/documents/staff/$(request.auth.uid)).data.status == "active"
-        && get(/databases/$(database)/documents/staff/$(request.auth.uid)).data.classAssigned == request.resource.data.className);
+        && (get(/databases/$(database)/documents/staff/$(request.auth.uid)).data.classAssigned == request.resource.data.className || get(/databases/$(database)/documents/staff/$(request.auth.uid)).data.className == request.resource.data.className));
       allow update, delete: if isOwner();
     }
     match /results/{id} { allow read, write: if isOwner(); }
