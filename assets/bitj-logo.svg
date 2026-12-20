@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1400 1060" role="img" aria-labelledby="title desc">
 <title id="title">BITJ Group of Schools logo</title>
-<desc id="desc">Blue open book with blue, red and yellow figures above the word SCHOOL.</desc>
+<desc id="desc">Blue open book with blue, red and yellow figures marked B, IT, and J above the word SCHOOL.</desc>
 <circle cx="340" cy="250" r="65" fill="#0847ad"/>
 <path d="M425 115 C480 180 480 300 420 335 C390 360 340 375 315 385 C460 415 600 510 695 645 C665 420 550 220 425 115Z" fill="#0847ad"/>
 <text x="525" y="430" font-size="135" font-weight="bold" fill="white" text-anchor="middle">B</text>
@@ -9,7 +9,7 @@
 <text x="715" y="355" font-size="125" font-weight="bold" fill="white" text-anchor="middle">IT</text>
 <circle cx="1090" cy="250" r="65" fill="#ffca05"/>
 <path d="M1015 115 C960 180 960 300 1020 335 C1050 360 1100 375 1125 385 C980 415 840 510 730 645 C780 420 890 220 1015 115Z" fill="#ffca05"/>
-<text x="910" y="430" font-size="135" font-weight="bold" fill="white" text-anchor="middle">G</text>
+<text x="910" y="430" font-size="135" font-weight="bold" fill="white" text-anchor="middle">J</text>
 <path d="M140 510 C340 515 540 570 705 720 C870 570 1070 515 1260 510 L1110 710 C950 705 820 750 705 820 C590 750 450 705 290 710Z" fill="#0847ad"/>
 <path d="M75 600 L145 605 L270 770 C410 765 525 780 600 815 L240 795Z" fill="#0847ad"/>
 <path d="M1330 600 L1255 605 L1140 770 C1000 765 885 780 810 815 L1160 795Z" fill="#0847ad"/>
