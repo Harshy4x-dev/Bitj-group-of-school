@@ -78,7 +78,7 @@ service cloud.firestore {
     }
 
     match /students/{id} { allow read, write: if isOwner(); }
-    match /staff/{id} { allow read, write: if isOwner(); }
+    match /staff/{uid} { allow read: if isOwner() || (verifiedEmail() && request.auth.uid == uid && resource.data.uid == uid && resource.data.role == "teacher" && resource.data.status == "active"); allow create, update, delete: if isOwner(); }
     match /classes/{id} { allow read, write: if isOwner(); }
     match /subjects/{id} { allow read, write: if isOwner(); }
     match /attendance/{id} { allow read, write: if isOwner(); }
