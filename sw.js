@@ -1,4 +1,4 @@
-const CACHE_NAME = 'bitj-schools-v16';
+const CACHE_NAME = 'bitj-schools-v17';
 const APP_SHELL = [
   '/',
   '/index.html',
@@ -8,7 +8,7 @@ const APP_SHELL = [
   '/admin.webmanifest',
   '/assets/bitj-logo.svg',
   '/assets/bitj-official-logo.png',
-  '/assets/bitj-app-icon-192.png?v=2',
+  '/assets/bitj-app-icon-192.png?v=4',
   '/admissions.html',
   '/academics.html',
   '/school-life.html',

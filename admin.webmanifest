@@ -11,8 +11,8 @@
   "theme_color": "#101d35",
   "icons": [
     {
-      "src": "/assets/bitj-official-logo.png",
-      "sizes": "512x421",
+      "src": "/assets/bitj-app-icon-192.png?v=4",
+      "sizes": "192x192",
       "type": "image/png",
       "purpose": "any"
     }
