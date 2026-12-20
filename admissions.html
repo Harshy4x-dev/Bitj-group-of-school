@@ -22,7 +22,7 @@
 <div class="announcement">Admissions enquiries are welcome <a href="#enquiry">Send an enquiry <span aria-hidden="true">↗</span></a></div>
 <header class="site-header"><a class="brand" href="index.html" aria-label="BITJ Group of Schools home"><span class="brand-mark">B<span>✦</span></span><span class="brand-copy"><strong>BITJ</strong><small>GROUP OF SCHOOLS</small></span></a>
 <button class="menu-toggle" aria-label="Open navigation" aria-expanded="false"><span></span><span></span></button>
-<nav class="main-nav" aria-label="Main navigation"><a href="index.html#about">About</a><a href="index.html#academics">Academics</a><a href="admissions.html">Admissions</a><a href="school-life.html">School Life</a><a href="news-events.html">News & Events</a><a href="family-guide.html">Family Guide</a><a href="portal.html">School Portal</a><a class="nav-contact" href="contact.html">Contact us <span>↗</span></a></nav></header>
+<nav class="main-nav" aria-label="Main navigation"><a href="index.html#about">About</a><a href="index.html#academics">Academics</a><a href="admissions.html">Admissions</a><a href="school-life.html">School Life</a><a href="news-events.html">News & Events</a><a href="gallery.html">Gallery</a><a href="admission-tracking.html">Track enquiry</a><a href="family-guide.html">Family Guide</a><a href="portal.html">School Portal</a><a class="nav-contact" href="contact.html">Contact us <span>↗</span></a></nav></header>
 <main>
 <section class="admission-hero"><p class="eyebrow"><span></span> JOIN THE BITJ COMMUNITY</p><h1>Begin with<br><em>an enquiry.</em></h1><p>Thank you for considering BITJ Group of Schools. Send us an enquiry and our school team can guide you on current class availability, entry requirements and the official admissions process.</p><div class="admission-faq-link"><a href="faq.html">Have questions? Visit our FAQ page ↗</a></div></section>
 <section class="admission-content" id="enquiry">
@@ -38,7 +38,7 @@
 <div class="field full"><label for="message">Your enquiry *</label><textarea id="message" name="message" placeholder="Tell us what you would like to know..." required></textarea></div>
 </div><button class="button button-navy form-submit" type="submit">Submit admissions enquiry <span>↗</span></button>
 <p class="privacy-note">Please share only the information needed for this initial enquiry. Read our <a href="privacy.html">privacy notice</a>. Do not include sensitive documents or medical information here. This form stores an initial enquiry for the school admissions team. Do not include sensitive documents or medical information.</p><p class="form-status" id="formStatus" role="status">Your enquiry has been submitted to BITJ. The admissions team can now review it.</p></form>
-</section></main>
+<a href="https://wa.me/2347032699949?text=Hello%20BITJ%20Group%20of%20Schools%2C%20I%20have%20an%20admissions%20enquiry." target="_blank" rel="noopener" class="button button-gold" style="display:inline-block;margin:20px">Chat with admissions on WhatsApp ↗</a></section></main>
 <footer class="site-footer"><a class="footer-brand" href="index.html">BITJ <span>GROUP OF SCHOOLS</span></a><p>Your Light Shall Never Cease To Shine</p><div class="footer-links"><a href="index.html">Home</a><a href="academics.html">Academics</a><a href="admissions.html">Admissions</a><a href="school-life.html">School Life</a><a href="news-events.html">News & Events</a><a href="faq.html">FAQs</a><a href="family-guide.html">Family Guide</a><a href="policies.html">Policies</a><a href="contact.html">Contact</a><a href="privacy.html">Privacy</a><a href="portal.html">School Portal</a></div><div class="footer-bottom"><span>© <span id="year"></span> BITJ Group of Schools. All rights reserved.</span><span>Created with ❤️ by <a href="https://paxora.icu" target="_blank" rel="noopener">Paxora</a></span><a href="index.html">BACK TO HOME ↑</a></div></footer>
 <script src="script.js"></script><script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
@@ -50,7 +50,7 @@ const form=document.getElementById("admissionsForm");
 form.addEventListener("submit",async event=>{
  event.preventDefault();if(!form.reportValidity())return;
  const data=new FormData(form);
- const payload={
+ const trackingCode="BITJ-"+Math.random().toString(36).slice(2,10).toUpperCase();\n const payload={
   guardianName:String(data.get("guardian")||"").trim(),
   phone:String(data.get("phone")||"").trim(),
   email:String(data.get("email")||"").trim().toLowerCase(),
@@ -58,15 +58,15 @@ form.addEventListener("submit",async event=>{
   level:String(data.get("level")||"").trim(),
   classInterested:String(data.get("class")||"").trim(),
   message:String(data.get("message")||"").trim(),
-  status:"new",createdAt:serverTimestamp()
+  trackingCode,status:"new",createdAt:serverTimestamp()
  };
  const button=form.querySelector('button[type="submit"]');
  const status=document.getElementById("formStatus");
  button.disabled=true;button.textContent="Submitting…";status.style.display="block";status.textContent="Sending your enquiry securely…";
  try{
   await addDoc(collection(db,"admissionEnquiries"),payload);
-  form.reset();status.textContent="Thank you. Your enquiry has been submitted successfully. The school admissions team will contact you.";
-  button.textContent="Enquiry submitted";
+  form.reset();status.textContent="Thank you. Your enquiry was submitted. Your tracking reference is "+trackingCode+". Save it and use the Admissions Tracking page with your email to check progress.";
+  button.textContent="Enquiry submitted";status.insertAdjacentHTML("beforeend",' <a href="admission-tracking.html">Track your enquiry ↗</a>');
  }catch(error){
   status.textContent="We could not submit your enquiry. Please call 0703 269 9949 or email btgroupofschools01@gmail.com. ("+error.code+")";
   button.disabled=false;button.innerHTML='Submit admissions enquiry <span>↗</span>';
