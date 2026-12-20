@@ -81,7 +81,20 @@ service cloud.firestore {
     match /staff/{uid} { allow read: if isOwner() || (verifiedEmail() && request.auth.uid == uid && resource.data.uid == uid && resource.data.role == "teacher" && resource.data.status == "active"); allow create, update, delete: if isOwner(); }
     match /classes/{id} { allow read, write: if isOwner(); }
     match /subjects/{id} { allow read, write: if isOwner(); }
-    match /attendance/{id} { allow read, write: if isOwner(); }
+    match /attendance/{id} {
+      allow read: if isOwner() || (verifiedEmail() && resource.data.teacherUid == request.auth.uid);
+      allow create: if isOwner() || (verifiedEmail()
+        && request.resource.data.keys().hasOnly(["studentName","className","date","status","teacherUid","teacherName","createdAt"])
+        && request.resource.data.studentName is string && request.resource.data.studentName.size() >= 2 && request.resource.data.studentName.size() <= 120
+        && request.resource.data.className is string && request.resource.data.className.size() > 0 && request.resource.data.className.size() <= 60
+        && request.resource.data.date is string && request.resource.data.date.size() == 10
+        && request.resource.data.status in ["present","absent","late","excused"]
+        && request.resource.data.teacherUid == request.auth.uid
+        && get(/databases/$(database)/documents/staff/$(request.auth.uid)).data.role == "teacher"
+        && get(/databases/$(database)/documents/staff/$(request.auth.uid)).data.status == "active"
+        && get(/databases/$(database)/documents/staff/$(request.auth.uid)).data.classAssigned == request.resource.data.className);
+      allow update, delete: if isOwner();
+    }
     match /results/{id} { allow read, write: if isOwner(); }
     match /assignments/{id} { allow read, write: if isOwner(); }
     match /fees/{id} { allow read, write: if isOwner(); }
