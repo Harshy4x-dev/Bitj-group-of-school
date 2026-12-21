@@ -3,7 +3,7 @@ service cloud.firestore {
   match /databases/{database}/documents {
     function signedIn() { return request.auth != null; }
     function verifiedEmail() { return signedIn() && request.auth.token.email_verified == true; }
-    function isOwner() { return verifiedEmail() && request.auth.token.email == "btgroupofschools01@gmail.com"; }
+    function isOwner() { return verifiedEmail() && request.auth.token.email == "bitjgroupofschools01@gmail.com"; }
     function ownUser(uid) { return signedIn() && request.auth.uid == uid; }
 
     match /users/{uid} {
@@ -99,7 +99,15 @@ service cloud.firestore {
     match /assignments/{id} { allow read, write: if isOwner(); }
     match /fees/{id} { allow read, write: if isOwner(); }
     match /payments/{id} { allow read, write: if isOwner(); }
-    match /onlineClasses/{id} {\n      allow read: if resource.data.status in ["scheduled","live"];\n      allow create, update, delete: if isOwner();\n    }\n    match /schoolGallery/{id} {\n      allow read: if resource.data.status == "published";\n      allow create, update, delete: if isOwner();\n    }\n    match /announcements/{id} {
+    match /onlineClasses/{id} {
+      allow read: if resource.data.status in ["scheduled","live"];
+      allow create, update, delete: if isOwner();
+    }
+    match /schoolGallery/{id} {
+      allow read: if resource.data.status == "published";
+      allow create, update, delete: if isOwner();
+    }
+    match /announcements/{id} {
       allow read: if true;
       allow create, update, delete: if isOwner();
     }
