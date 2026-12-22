@@ -30,7 +30,7 @@
 <label for="ownerPasscode">Passcode</label><input id="ownerPasscode" type="password" autocomplete="current-password" placeholder="Enter your passcode" required>
 <button type="submit">CONTINUE TO DASHBOARD ↗</button>
 </form>
-<p class="owner-note" id="ownerNotice" role="status">Sign in with either authorised administrator account. Both authorised administrator accounts can sign in with their email and password.</p>
+<p class="owner-note" id="ownerNotice" role="status">Sign in with the school owner's authorised email and password.</p>
 <div class="owner-footer"><a href="index.html">Public website</a></div>
 </main>
 <script type="module">
@@ -49,14 +49,14 @@ reset.type="button";reset.textContent="RESET PASSWORD";reset.style.marginTop="10
 form.appendChild(reset);
 reset.addEventListener("click",async()=>{
  const email=emailInput.value.trim().toLowerCase();
- if(!["bitjgroupofschools01@gmail.com","paxora@zohomail.com"].includes(email)){notice.textContent="Password reset is available only for an authorised BITJ administrator email.";return;}
+ if(!["bitjgroupofschools01@gmail.com"].includes(email)){notice.textContent="Password reset is available only for the authorised school owner email.";return;}
  try{await sendPasswordResetEmail(auth,email);notice.textContent="Password reset email sent. Check the inbox and spam folder."}
  catch(e){notice.textContent=e.code==="auth/user-not-found"?"Owner account has not been created in Firebase yet.":"Unable to send reset email. Please check the email and Firebase settings."}
 });
 form.addEventListener("submit",async event=>{
  event.preventDefault();
  const email=emailInput.value.trim().toLowerCase();
- if(!["bitjgroupofschools01@gmail.com","paxora@zohomail.com"].includes(email)){notice.textContent="Only authorised BITJ administrator accounts are permitted here.";return;}
+ if(!["bitjgroupofschools01@gmail.com"].includes(email)){notice.textContent="Only the authorised school owner account is permitted here.";return;}
  button.disabled=true;button.textContent="SIGNING IN…";
  try{
   const credential=await signInWithEmailAndPassword(auth,email,passInput.value);
