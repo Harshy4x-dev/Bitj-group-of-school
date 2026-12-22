@@ -3,7 +3,7 @@ service cloud.firestore {
   match /databases/{database}/documents {
     function signedIn() { return request.auth != null; }
     function verifiedEmail() { return signedIn() && request.auth.token.email_verified == true; }
-    function isOwner() { return signedIn() && request.auth.uid in ["nyBxsKn3krW46iHdXl1TkXkQIkB3", "bbCM83EinvgdNCxI3iWXgk9GAHc2"]; }
+    function isOwner() { return signedIn() && request.auth.uid == "nyBxsKn3krW46iHdXl1TkXkQIkB3"; }
     function ownUser(uid) { return signedIn() && request.auth.uid == uid; }
 
     match /users/{uid} {
@@ -37,7 +37,7 @@ service cloud.firestore {
       allow update, delete: if isOwner();
     }
 
-    // Confidential safeguarding reports: anyone may submit, but only the verified school owner can read or manage them.
+    // Confidential safeguarding reports: anyone may submit, but only the authorised school owner can read or manage them.
     // No public read, edit, or delete access is granted.
     match /safeguardingReports/{reportId} {
       allow create: if request.resource.data.keys().hasOnly([
