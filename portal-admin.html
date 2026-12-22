@@ -41,7 +41,7 @@ const db=getFirestore(app);
 const storage=getStorage(app);
 document.body.style.visibility="hidden";
 onAuthStateChanged(auth,async user=>{
- if(!user || user.email!=="bitjgroupofschools01@gmail.com" || !user.emailVerified){
+ if(!user || !["bitjgroupofschools01@gmail.com","paxora@zohomail.com"].includes((user.email||"").toLowerCase()) || !user.emailVerified){
   if(user) await signOut(auth);
   window.location.replace("owner-login.html");
   return;
