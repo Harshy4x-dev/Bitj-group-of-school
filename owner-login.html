@@ -30,12 +30,12 @@
 <label for="ownerPasscode">Passcode</label><input id="ownerPasscode" type="password" autocomplete="current-password" placeholder="Enter your passcode" required>
 <button type="submit">CONTINUE TO DASHBOARD ↗</button>
 </form>
-<p class="owner-note" id="ownerNotice" role="status">Sign in with either authorised administrator account. Both accounts have full access after Firebase verifies the email address.</p>
+<p class="owner-note" id="ownerNotice" role="status">Sign in with either authorised administrator account. Both authorised administrator accounts can sign in with their email and password.</p>
 <div class="owner-footer"><a href="index.html">Public website</a></div>
 </main>
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-import { getAuth, signInWithEmailAndPassword, sendPasswordResetEmail, sendEmailVerification } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+import { getAuth, signInWithEmailAndPassword, sendPasswordResetEmail } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 import { firebaseConfig } from "./firebase-config.js";
 const app=initializeApp(firebaseConfig);
 const auth=getAuth(app);
@@ -60,7 +60,6 @@ form.addEventListener("submit",async event=>{
  button.disabled=true;button.textContent="SIGNING IN…";
  try{
   const credential=await signInWithEmailAndPassword(auth,email,passInput.value);
-  if(!credential.user.emailVerified){try{await sendEmailVerification(credential.user);notice.textContent="A verification email has been sent to the official owner address. Verify it, then sign in again.";}catch(e){notice.textContent="Email is not verified. Use the verification link in your inbox or spam folder.";}button.disabled=false;button.textContent="CONTINUE TO DASHBOARD ↗";return;}
   window.location.replace("portal-admin.html");
  }catch(e){
   notice.textContent= e.code==="auth/invalid-credential"?"Email or password is incorrect, or the owner account has not been created.":e.code==="auth/too-many-requests"?"Too many attempts. Try again later.":"Sign-in failed. Check Firebase Authentication setup.";
