@@ -27,9 +27,10 @@ export default async function handler(req, res) {
   res.setHeader("X-Content-Type-Options", "nosniff");
   res.setHeader("Referrer-Policy", "no-referrer");
   if (req.method !== "POST") { res.setHeader("Allow", "POST"); return res.status(405).json({ error: "Method not allowed." }); }
-  if (!process.env.STUDENT_PASSCODE_SECRET || !process.env.STUDENT_ACCESS_SECRET) return res.status(503).json({ error: "Student access is not configured by the school yet." });
   let body = req.body || {};
   if (typeof body === "string") { try { body = JSON.parse(body); } catch { body = {}; } }
+  if (body.action === "logout") { res.setHeader("Set-Cookie", "bitj_student_access=; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=0"); return res.status(200).json({ ok: true }); }
+  if (!process.env.STUDENT_PASSCODE_SECRET || !process.env.STUDENT_ACCESS_SECRET) return res.status(503).json({ error: "Student access is not configured by the school yet." });
   const action = body.action;
   const schoolClass = cleanClass(body.className);
   if (action !== "session" && (!schoolClass || !classId(schoolClass))) return res.status(400).json({ error: "A valid class is required." });
