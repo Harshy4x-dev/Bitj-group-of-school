@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#101d35">
+<title>Student Portal | BITJ Group of Schools</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet"><link rel="stylesheet" href="styles.css">
+<style>
+.student-access-wrap{width:min(100% - 32px,760px);margin:56px auto 80px}.student-access-panel{background:#fffdf8;border:1px solid #c9a45b66;padding:clamp(24px,5vw,48px);box-shadow:0 22px 60px #101d3514}.student-access-panel h1{font:700 clamp(38px,7vw,58px)/1.02 "Cormorant Garamond",serif;color:#101d35;margin:10px 0}.student-access-panel h1 em{color:#a98643}.student-access-panel p{font-size:12px;line-height:1.9;color:#68717e}.student-access-form{max-width:440px;display:grid;gap:9px;margin-top:24px}.student-access-form label{font-size:10px;font-weight:800;color:#101d35;margin-top:7px}.student-access-form input{padding:14px;border:1px solid #d8d6cf;background:#fff;color:#101d35;font:13px Manrope,sans-serif;border-radius:0}.student-access-form button{margin-top:12px;padding:15px;background:#c9a45b;border:0;color:#101d35;font:800 10px Manrope,sans-serif;letter-spacing:.1em;cursor:pointer}.student-access-status{font-size:11px!important;color:#8b5e2d!important;min-height:24px}.student-access-success{border-left:3px solid #c9a45b;background:#f5f1e8;padding:18px;margin-top:20px}.student-access-success h2{font:700 28px "Cormorant Garamond",serif;color:#101d35;margin:0 0 6px}.student-access-success[hidden]{display:none}
+</style>
+</head>
+<body>
+<div class="announcement">BITJ GROUP OF SCHOOLS <a href="portal.html">School Portal ↗</a></div>
+<header class="site-header"><a class="brand" href="index.html"><span class="brand-mark">B<span>✦</span></span><span class="brand-copy"><strong>BITJ</strong><small>GROUP OF SCHOOLS</small></span></a><nav class="main-nav"><a href="index.html">Home</a><a href="academics.html">Academics</a><a href="online-classes.html">Online Classes</a><a class="nav-contact" href="contact.html">Contact ↗</a></nav></header>
+<main class="student-access-wrap">
+<p class="section-kicker">LEARNER ACCESS / STUDENT PORTAL</p>
+<section class="student-access-panel">
+<p class="section-kicker">WELCOME, BITJ LEARNER</p><h1>Your class.<br><em>Your learning space.</em></h1>
+<p>Enter the class name and the passcode provided by your class teacher. Each class has its own passcode. If you cannot enter, contact your teacher directly.</p>
+<form id="studentAccessForm" class="student-access-form">
+<label for="studentClass">Your class</label><input id="studentClass" name="className" maxlength="60" required placeholder="e.g. JSS 2" autocomplete="off">
+<label for="studentPasscode">Class passcode</label><input id="studentPasscode" name="passcode" type="password" minlength="6" maxlength="12" required placeholder="Enter your class passcode" autocomplete="off">
+<button id="studentAccessButton" type="submit">ENTER STUDENT PORTAL ↗</button>
+<p id="studentAccessStatus" class="student-access-status" role="status" aria-live="polite"></p>
+</form>
+<div id="studentAccessSuccess" class="student-access-success" hidden><h2 id="studentWelcome">Access granted.</h2><p>Your class passcode has been accepted. This device has an active class-access session for up to 8 hours. Your teacher can disable or change the passcode at any time.</p><p><strong>Student learning records and assignments are not connected yet.</strong> This page currently verifies class access only.</p><button type="button" id="studentExit" class="button button-navy">SIGN OUT OF THIS DEVICE</button></div>
+</section></main>
+<footer class="site-footer"><div class="footer-bottom"><span>© BITJ Group of Schools</span><span>Created by <a href="https://paxora.icu" target="_blank" rel="noopener">Paxora</a></span></div></footer>
+<script type="module">
+const form=document.getElementById("studentAccessForm"),status=document.getElementById("studentAccessStatus"),button=document.getElementById("studentAccessButton"),success=document.getElementById("studentAccessSuccess");
+async function checkSession(){
+ try{const r=await fetch("/api/student-access",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({action:"session"})});const d=await r.json();if(r.ok&&d.ok)showAccess(d.className);}catch{}
+}
+function showAccess(name){form.hidden=true;success.hidden=false;document.getElementById("studentWelcome").textContent="Welcome to "+name+".";status.textContent="";}
+form.addEventListener("submit",async e=>{e.preventDefault();button.disabled=true;status.textContent="Checking your class passcode…";try{const response=await fetch("/api/student-access",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({action:"check",className:document.getElementById("studentClass").value.trim(),passcode:document.getElementById("studentPasscode").value.trim()})});const data=await response.json();if(!response.ok)throw new Error(data.error||"Access could not be verified.");showAccess(data.className);}catch(error){status.textContent=error.message||"Connection problem. Try again.";}finally{button.disabled=false;}});
+document.getElementById("studentExit").addEventListener("click",async()=>{await fetch("/api/student-access/logout",{method:"POST"}).catch(()=>{});document.cookie="bitj_student_access=; Max-Age=0; Path=/; SameSite=Lax";success.hidden=true;form.hidden=false;document.getElementById("studentPasscode").value="";status.textContent="You have left the student access session.";});
+checkSession();
+</script>
+</body></html>
