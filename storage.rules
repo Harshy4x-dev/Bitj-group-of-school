@@ -4,7 +4,7 @@ service firebase.storage {
     function isOwner() {
       return request.auth != null
         && request.auth.token.email_verified == true
-        && request.auth.token.email == "btgroupofschools01@gmail.com";
+        && request.auth.uid in ["nyBxsKn3krW46iHdXl1TkXkQIkB3", "bbCM83EinvgdNCxI3iWXgk9GAHc2"];
     }
 
     function hasPendingPayment(paymentId, fileName) {
@@ -13,6 +13,18 @@ service firebase.storage {
       ).data;
       return payment.status == "pending"
         && payment.receiptPath == "payment-receipts/" + paymentId + "/" + fileName;
+    }
+
+
+    match /school-news/{uid}/{fileName} {
+      // Public can view published news photos; only the two authorised owners can upload/manage them.
+      allow read: if true;
+      allow create, update: if isOwner()
+        && request.auth.uid == uid
+        && request.resource.size > 0
+        && request.resource.size <= 8 * 1024 * 1024
+        && request.resource.contentType.matches("image/(jpeg|png|webp)");
+      allow delete: if isOwner() && request.auth.uid == uid;
     }
 
     match /payment-receipts/{paymentId}/{fileName} {
