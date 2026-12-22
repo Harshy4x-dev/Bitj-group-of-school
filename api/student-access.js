@@ -36,10 +36,9 @@ export default async function handler(req, res) {
   if (action !== "session" && (!schoolClass || !classId(schoolClass))) return res.status(400).json({ error: "A valid class is required." });
   try {
     const { auth, db } = services();
-    const ref = db.collection("classAccess").doc(classId(schoolClass));
     if (action === "session") {
       const rawCookie = String(req.headers.cookie || "");
-      const match = rawCookie.match(/(?:^|;\\s*)bitj_student_access=([^;]+)/);
+      const match = rawCookie.match(/(?:^|;\s*)bitj_student_access=([^;]+)/);
       if (!match) return res.status(401).json({ ok: false });
       const parts = match[1].split(".");
       if (parts.length !== 2) return res.status(401).json({ ok: false });
@@ -48,8 +47,11 @@ export default async function handler(req, res) {
       let session;
       try { session = JSON.parse(Buffer.from(parts[0], "base64url").toString("utf8")); } catch { return res.status(401).json({ ok: false }); }
       if (!session.classId || !session.className || !session.exp || session.exp < Date.now()) return res.status(401).json({ ok: false });
+      const activeClass = await db.collection("classAccess").doc(session.classId).get();
+      if (!activeClass.exists || activeClass.data().enabled !== true) { res.setHeader("Set-Cookie", "bitj_student_access=; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=0"); return res.status(401).json({ ok: false }); }
       return res.status(200).json({ ok: true, className: session.className, expiresAt: session.exp });
     }
+    const ref = db.collection("classAccess").doc(classId(schoolClass));
     if (["status", "set", "disable"].includes(action)) {
       const header = req.headers.authorization || "";
       if (!header.startsWith("Bearer ")) return res.status(401).json({ error: "Please sign in to your teacher account again." });
