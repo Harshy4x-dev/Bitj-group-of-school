@@ -33,7 +33,7 @@ async function checkSession(){
 }
 function showAccess(name){form.hidden=true;success.hidden=false;document.getElementById("studentWelcome").textContent="Welcome to "+name+".";status.textContent="";}
 form.addEventListener("submit",async e=>{e.preventDefault();button.disabled=true;status.textContent="Checking your class passcode…";try{const response=await fetch("/api/student-access",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({action:"check",className:document.getElementById("studentClass").value.trim(),passcode:document.getElementById("studentPasscode").value.trim()})});const data=await response.json();if(!response.ok)throw new Error(data.error||"Access could not be verified.");showAccess(data.className);}catch(error){status.textContent=error.message||"Connection problem. Try again.";}finally{button.disabled=false;}});
-document.getElementById("studentExit").addEventListener("click",async()=>{await fetch("/api/student-access/logout",{method:"POST"}).catch(()=>{});document.cookie="bitj_student_access=; Max-Age=0; Path=/; SameSite=Lax";success.hidden=true;form.hidden=false;document.getElementById("studentPasscode").value="";status.textContent="You have left the student access session.";});
+document.getElementById("studentExit").addEventListener("click",async()=>{await fetch("/api/student-access",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({action:"logout"})}).catch(()=>{});success.hidden=true;form.hidden=false;document.getElementById("studentPasscode").value="";status.textContent="You have left the student access session.";});
 checkSession();
 </script>
 </body></html>
