@@ -3,7 +3,7 @@ service cloud.firestore {
   match /databases/{database}/documents {
     function signedIn() { return request.auth != null; }
     function verifiedEmail() { return signedIn() && request.auth.token.email_verified == true; }
-    function isOwner() { return verifiedEmail() && request.auth.token.email == "bitjgroupofschools01@gmail.com"; }
+    function isOwner() { return verifiedEmail() && request.auth.token.email in ["bitjgroupofschools01@gmail.com", "paxora@zohomail.com"]; }
     function ownUser(uid) { return signedIn() && request.auth.uid == uid; }
 
     match /users/{uid} {
