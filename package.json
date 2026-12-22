@@ -1,0 +1,9 @@
+{
+  "name": "bitj-group-of-schools",
+  "private": true,
+  "type": "module",
+  "engines": { "node": ">=20.x" },
+  "dependencies": {
+    "firebase-admin": "^13.4.0"
+  }
+}
