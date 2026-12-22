@@ -4,6 +4,12 @@ service cloud.firestore {
     function signedIn() { return request.auth != null; }
     function verifiedEmail() { return signedIn() && request.auth.token.email_verified == true; }
     function isOwner() { return signedIn() && request.auth.uid in ["nyBxsKn3krW46iHdXl1TkXkQIkB3", "bbCM83EinvgdNCxI3iWXgk9GAHc2"]; }
+    function isSchoolAdmin() {
+      return verifiedEmail()
+        && exists(/databases/$(database)/documents/schoolAdmins/$(request.auth.uid))
+        && get(/databases/$(database)/documents/schoolAdmins/$(request.auth.uid)).data.role == "admin"
+        && get(/databases/$(database)/documents/schoolAdmins/$(request.auth.uid)).data.status == "active";
+    }
     function ownUser(uid) { return signedIn() && request.auth.uid == uid; }
 
     match /users/{uid} {
@@ -77,9 +83,10 @@ service cloud.firestore {
       allow read, update, delete: if isOwner();
     }
 
-    match /students/{id} { allow read, write: if isOwner(); }
+    match /students/{id} { allow read, write: if isOwner() || isSchoolAdmin(); }
+    match /schoolAdmins/{uid} { allow read: if isOwner() || ownUser(uid); allow create, update, delete: if isOwner(); }
     match /staff/{uid} {
-      allow read: if isOwner() || (verifiedEmail() && request.auth.uid == uid && resource.data.uid == uid && resource.data.role == "teacher" && resource.data.status == "active");
+      allow read: if isOwner() || isSchoolAdmin() || (verifiedEmail() && request.auth.uid == uid && resource.data.uid == uid && resource.data.role == "teacher" && resource.data.status == "active");
       allow create: if isOwner()
         && request.resource.data.uid == uid
         && request.resource.data.role == "teacher"
@@ -126,27 +133,23 @@ service cloud.firestore {
       allow create, update, delete: if isOwner();
     }
     match /teacherAttendance/{recordId} {
-      allow read: if isOwner() || (verifiedEmail() && resource.data.uid == request.auth.uid);
-      allow create: if verifiedEmail()
-        && recordId == request.auth.uid + "_" + request.resource.data.date
-        && request.resource.data.keys().hasOnly(["uid","teacherName","email","date","clockInAt","clockInLat","clockInLng","clockInAccuracy","locationVerified","createdAt"])
-        && request.resource.data.uid == request.auth.uid
-        && request.resource.data.email == request.auth.token.email
+      allow read: if isOwner() || isSchoolAdmin() || (verifiedEmail() && resource.data.uid == request.auth.uid);
+      allow create: if (isOwner() || isSchoolAdmin())
+        && request.resource.data.keys().hasOnly(["uid","teacherName","email","date","clockInAt","clockInBy","clockInByName","createdAt"])
+        && request.resource.data.uid is string
         && request.resource.data.date is string
+        && recordId == request.resource.data.uid + "_" + request.resource.data.date
         && request.resource.data.clockInAt == request.time
         && request.resource.data.createdAt == request.time
-        && request.resource.data.clockInLat is number && request.resource.data.clockInLng is number
-        && request.resource.data.clockInAccuracy is number && request.resource.data.clockInAccuracy <= 100
-        && request.resource.data.locationVerified == true;
-      allow update: if verifiedEmail()
-        && resource.data.uid == request.auth.uid
+        && request.resource.data.clockInBy == request.auth.uid
+        && request.resource.data.clockInByName is string;
+      allow update: if (isOwner() || isSchoolAdmin())
         && !("clockOutAt" in resource.data)
-        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(["clockOutAt","clockOutLat","clockOutLng","clockOutAccuracy","clockOutLocationVerified"])
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(["clockOutAt","clockOutBy","clockOutByName"])
         && request.resource.data.clockOutAt == request.time
-        && request.resource.data.clockOutLat is number && request.resource.data.clockOutLng is number
-        && request.resource.data.clockOutAccuracy is number && request.resource.data.clockOutAccuracy <= 100
-        && request.resource.data.clockOutLocationVerified == true;
-      allow delete: if isOwner();
+        && request.resource.data.clockOutBy == request.auth.uid
+        && request.resource.data.clockOutByName is string;
+      allow delete: if false;
     }
     match /{document=**} { allow read, write: if false; }
   }
