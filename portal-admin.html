@@ -34,7 +34,7 @@ import { initializeApp, getApps } from "https://www.gstatic.com/firebasejs/10.12
 import { getAuth, onAuthStateChanged, signOut, createUserWithEmailAndPassword, sendEmailVerification } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 import { getFirestore, collection, addDoc, getDocs, deleteDoc, doc, serverTimestamp, updateDoc, getDoc, setDoc, Timestamp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 import { firebaseConfig } from "./firebase-config.js";
-import { getStorage, ref as storageRef, getDownloadURL, uploadBytes, deleteObject } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-storage.js";
+import { getStorage, ref as storageRef, getDownloadURL } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-storage.js";
 const app=initializeApp(firebaseConfig);
 const auth=getAuth(app);
 const db=getFirestore(app);
@@ -136,7 +136,7 @@ onAuthStateChanged(auth,async user=>{
     remove.addEventListener("click",async()=>{
      if(!confirm("Delete this school notice?"))return;
      remove.disabled=true;
-     try{if(notice.imagePath){try{await deleteObject(storageRef(storage,notice.imagePath));}catch(photoError){console.warn("Photo cleanup failed:",photoError);}}await deleteDoc(doc(db,"announcements",notice.id));await loadNotices();}
+     try{if(notice.imagePublicId){const token=await user.getIdToken();const cleanup=await fetch("/api/cloudinary-signature",{method:"POST",headers:{"Content-Type":"application/json",Authorization:"Bearer "+token},body:JSON.stringify({action:"delete",publicId:notice.imagePublicId})});if(!cleanup.ok)throw new Error("Photo cleanup failed; notice was not deleted.");}await deleteDoc(doc(db,"announcements",notice.id));await loadNotices();}
      catch(error){remove.disabled=false;alert("Could not delete notice: "+error.message);}
     });
     card.append(type,title,body,meta,remove);noticeList.appendChild(card);
@@ -156,9 +156,9 @@ onAuthStateChanged(auth,async user=>{
   const submit=noticeForm.querySelector("button[type=submit]");
   submit.disabled=true;noticeStatus.textContent="Publishing…";
   try{
-   let imageUrl="",imagePath="";
-   if(photo){noticeStatus.textContent="Uploading photo…";const ext=photo.type==="image/png"?"png":photo.type==="image/webp"?"webp":"jpg";imagePath=`school-news/${user.uid}/${Date.now()}-${crypto.randomUUID()}.${ext}`;const imageRef=storageRef(storage,imagePath);await uploadBytes(imageRef,photo,{contentType:photo.type,cacheControl:"public,max-age=31536000"});imageUrl=await getDownloadURL(imageRef);}
-   await addDoc(collection(db,"announcements"),{title,message,type,imageUrl,imagePath,audience:"public",status:"published",createdBy:user.uid,createdAt:serverTimestamp()});
+   let imageUrl="",imagePublicId="";
+   if(photo){noticeStatus.textContent="Preparing secure photo upload…";const token=await user.getIdToken();const signed=await fetch("/api/cloudinary-signature",{method:"POST",headers:{"Content-Type":"application/json",Authorization:"Bearer "+token},body:JSON.stringify({action:"sign"})});const signing=await signed.json();if(!signed.ok)throw new Error(signing.error||"Could not prepare photo upload.");const form=new FormData();form.append("file",photo);form.append("api_key",signing.apiKey);form.append("timestamp",String(signing.timestamp));form.append("folder",signing.folder);form.append("public_id",signing.publicId);form.append("signature",signing.signature);noticeStatus.textContent="Uploading photo…";const uploaded=await fetch("https://api.cloudinary.com/v1_1/"+encodeURIComponent(signing.cloudName)+"/image/upload",{method:"POST",body:form});const image=await uploaded.json();if(!uploaded.ok)throw new Error(image.error?.message||"Cloudinary photo upload failed.");imageUrl=image.secure_url;imagePublicId=image.public_id;}
+   await addDoc(collection(db,"announcements"),{title,message,type,imageUrl,imagePublicId,audience:"public",status:"published",createdBy:user.uid,createdAt:serverTimestamp()});
    noticeForm.reset();document.getElementById("noticePhotoPreview").replaceChildren();noticeStatus.textContent="Published. Your photo and story will appear on the public website.";
    await loadNotices();
   }catch(error){noticeStatus.textContent="Could not publish: "+error.message;}
