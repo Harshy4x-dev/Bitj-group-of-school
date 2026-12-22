@@ -58,7 +58,7 @@ self.addEventListener('fetch', (event) => {
       }).catch(async () => {
         const adminRoute = url.pathname === '/owner-login.html' || url.pathname === '/portal-admin.html' || url.pathname === '/safeguarding-admin.html';
         const teacherRoute = url.pathname === '/teacher-portal.html';
-        return (await caches.match(request)) || (await caches.match(teacherRoute ? '/teacher-portal.html' : (adminRoute ? '/owner-login.html' : '/index.html'));
+        return (await caches.match(request)) || (await caches.match(teacherRoute ? '/teacher-portal.html' : (adminRoute ? '/owner-login.html' : '/index.html')));
       })
     );
     return;
