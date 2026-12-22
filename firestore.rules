@@ -121,6 +121,33 @@ service cloud.firestore {
       allow create, update, delete: if isOwner();
     }
     match /messages/{id} { allow read, write: if isOwner(); }
+    match /schoolSettings/attendanceConfig {
+      allow read: if signedIn();
+      allow create, update, delete: if isOwner();
+    }
+    match /teacherAttendance/{recordId} {
+      allow read: if isOwner() || (verifiedEmail() && resource.data.uid == request.auth.uid);
+      allow create: if verifiedEmail()
+        && recordId == request.auth.uid + "_" + request.resource.data.date
+        && request.resource.data.keys().hasOnly(["uid","teacherName","email","date","clockInAt","clockInLat","clockInLng","clockInAccuracy","locationVerified","createdAt"])
+        && request.resource.data.uid == request.auth.uid
+        && request.resource.data.email == request.auth.token.email
+        && request.resource.data.date is string
+        && request.resource.data.clockInAt == request.time
+        && request.resource.data.createdAt == request.time
+        && request.resource.data.clockInLat is number && request.resource.data.clockInLng is number
+        && request.resource.data.clockInAccuracy is number && request.resource.data.clockInAccuracy <= 100
+        && request.resource.data.locationVerified == true;
+      allow update: if verifiedEmail()
+        && resource.data.uid == request.auth.uid
+        && !("clockOutAt" in resource.data)
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(["clockOutAt","clockOutLat","clockOutLng","clockOutAccuracy","clockOutLocationVerified"])
+        && request.resource.data.clockOutAt == request.time
+        && request.resource.data.clockOutLat is number && request.resource.data.clockOutLng is number
+        && request.resource.data.clockOutAccuracy is number && request.resource.data.clockOutAccuracy <= 100
+        && request.resource.data.clockOutLocationVerified == true;
+      allow delete: if isOwner();
+    }
     match /{document=**} { allow read, write: if false; }
   }
 }
