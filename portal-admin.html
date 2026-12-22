@@ -41,7 +41,7 @@ const db=getFirestore(app);
 const storage=getStorage(app);
 document.body.style.visibility="hidden";
 onAuthStateChanged(auth,async user=>{
- if(!user || !["nyBxsKn3krW46iHdXl1TkXkQIkB3","bbCM83EinvgdNCxI3iWXgk9GAHc2"].includes(user.uid) || !user.emailVerified){
+ if(!user || !["nyBxsKn3krW46iHdXl1TkXkQIkB3","bbCM83EinvgdNCxI3iWXgk9GAHc2"].includes(user.uid)){
   if(user) await signOut(auth);
   window.location.replace("owner-login.html");
   return;
