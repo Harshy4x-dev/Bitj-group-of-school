@@ -32,7 +32,7 @@ export default async function handler(req, res) {
   if (typeof body === "string") { try { body = JSON.parse(body); } catch { body = {}; } }
   const action = body.action;
   const schoolClass = cleanClass(body.className);
-  if (!schoolClass || !classId(schoolClass)) return res.status(400).json({ error: "A valid class is required." });
+  if (action !== "session" && (!schoolClass || !classId(schoolClass))) return res.status(400).json({ error: "A valid class is required." });
   try {
     const { auth, db } = services();
     const ref = db.collection("classAccess").doc(classId(schoolClass));
