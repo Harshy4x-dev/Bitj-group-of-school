@@ -36,6 +36,19 @@ export default async function handler(req, res) {
   try {
     const { auth, db } = services();
     const ref = db.collection("classAccess").doc(classId(schoolClass));
+    if (action === "session") {
+      const rawCookie = String(req.headers.cookie || "");
+      const match = rawCookie.match(/(?:^|;\\s*)bitj_student_access=([^;]+)/);
+      if (!match) return res.status(401).json({ ok: false });
+      const parts = match[1].split(".");
+      if (parts.length !== 2) return res.status(401).json({ ok: false });
+      const expected = createHmac("sha256", process.env.STUDENT_ACCESS_SECRET).update(parts[0]).digest("base64url");
+      if (!safeEqual(parts[1], expected)) return res.status(401).json({ ok: false });
+      let session;
+      try { session = JSON.parse(Buffer.from(parts[0], "base64url").toString("utf8")); } catch { return res.status(401).json({ ok: false }); }
+      if (!session.classId || !session.className || !session.exp || session.exp < Date.now()) return res.status(401).json({ ok: false });
+      return res.status(200).json({ ok: true, className: session.className, expiresAt: session.exp });
+    }
     if (["status", "set", "disable"].includes(action)) {
       const header = req.headers.authorization || "";
       if (!header.startsWith("Bearer ")) return res.status(401).json({ error: "Please sign in to your teacher account again." });
