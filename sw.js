@@ -1,4 +1,4 @@
-const CACHE_NAME = 'bitj-schools-v17';
+const CACHE_NAME = 'bitj-schools-v18';
 const APP_SHELL = [
   '/',
   '/index.html',
@@ -18,6 +18,7 @@ const APP_SHELL = [
   '/family-guide.html',
   '/portal.html',
   '/portal-admin.html',
+  '/teacher-portal.html',
   '/payment.html','/speak-up.html','/safeguarding-admin.html',
   '/owner-login.html',
   '/firebase-config.js'
@@ -56,7 +57,8 @@ self.addEventListener('fetch', (event) => {
         return response;
       }).catch(async () => {
         const adminRoute = url.pathname === '/owner-login.html' || url.pathname === '/portal-admin.html' || url.pathname === '/safeguarding-admin.html';
-        return (await caches.match(request)) || (await caches.match(adminRoute ? '/owner-login.html' : '/index.html'));
+        const teacherRoute = url.pathname === '/teacher-portal.html';
+        return (await caches.match(request)) || (await caches.match(teacherRoute ? '/teacher-portal.html' : (adminRoute ? '/owner-login.html' : '/index.html'));
       })
     );
     return;
