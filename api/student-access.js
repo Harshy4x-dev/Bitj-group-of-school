@@ -57,6 +57,7 @@ export default async function handler(req, res) {
       if (!header.startsWith("Bearer ")) return res.status(401).json({ error: "Please sign in to your teacher account again." });
       let decoded;
       try { decoded = await auth.verifyIdToken(header.slice(7)); } catch { return res.status(401).json({ error: "Teacher session expired. Sign in again." }); }
+      if (decoded.email_verified !== true) return res.status(403).json({ error: "Verify your teacher email before managing student access." });
       const staffSnap = await db.collection("staff").doc(decoded.uid).get();
       const staff = staffSnap.data();
       const assigned = cleanClass(staff?.classAssigned || staff?.className);
