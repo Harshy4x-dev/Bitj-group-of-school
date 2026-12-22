@@ -87,13 +87,18 @@ service cloud.firestore {
     match /schoolAdmins/{uid} { allow read: if isOwner() || ownUser(uid); allow create, update, delete: if isOwner(); }
     match /staff/{uid} {
       allow read: if isOwner() || isSchoolAdmin() || (verifiedEmail() && request.auth.uid == uid && resource.data.uid == uid && resource.data.role == "teacher" && resource.data.status == "active");
-      allow create: if isOwner()
+      allow create: if (isOwner() || isSchoolAdmin())
         && request.resource.data.uid == uid
         && request.resource.data.role == "teacher"
         && request.resource.data.status in ["active", "inactive"]
         && request.resource.data.fullName is string
         && request.resource.data.email is string;
-      allow update, delete: if isOwner();
+      allow update: if isOwner() || (isSchoolAdmin()
+        && resource.data.role == "teacher"
+        && request.resource.data.role == "teacher"
+        && request.resource.data.uid == resource.data.uid
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(["fullName","email","className","classAssigned","biometricUserId","status","updatedAt","updatedBy"]));
+      allow delete: if isOwner();
     }
     match /classes/{id} { allow read, write: if isOwner(); }
     match /subjects/{id} { allow read, write: if isOwner(); }
