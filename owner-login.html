@@ -59,14 +59,8 @@ form.addEventListener("submit",async event=>{
  if(!email){notice.textContent="Enter your account email.";return;}
  button.disabled=true;button.textContent="SIGNING IN…";
  try{
-  const credential=await signInWithEmailAndPassword(auth,email,passInput.value);
-  const signedIn=credential.user;
-  notice.style.whiteSpace="pre-wrap";
-  notice.textContent="Signed in successfully.\nEmail: "+(signedIn.email||"Unavailable")+"\nEmail verified: "+(signedIn.emailVerified?"Yes":"No")+"\nFirebase account UID: "+signedIn.uid+"\n\nPlease send me this UID so I can verify the Owner access record.";
-  button.disabled=false;
-  button.type="button";
-  button.textContent="OPEN BITJ DASHBOARD";
-  button.onclick=()=>window.location.replace("portal-admin.html");
+  await signInWithEmailAndPassword(auth,email,passInput.value);
+  window.location.replace("portal-admin.html");
  }catch(e){
   notice.textContent= e.code==="auth/invalid-credential"?"Email or password is incorrect, or the owner account has not been created.":e.code==="auth/too-many-requests"?"Too many attempts. Try again later.":"Sign-in failed. Check Firebase Authentication setup.";
   button.disabled=false;button.textContent="CONTINUE TO DASHBOARD ↗";
