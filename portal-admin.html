@@ -44,7 +44,12 @@ onAuthStateChanged(auth,async user=>{
  const owners=["nyBxsKn3krW46iHdXl1TkXkQIkB3","bbCM83EinvgdNCxI3iWXgk9GAHc2"];
  const isOwner=!!user&&owners.includes(user.uid);let isAdmin=false;
  if(user&&!isOwner){try{const s=await getDoc(doc(db,"schoolAdmins",user.uid));isAdmin=s.exists()&&s.data().role==="admin"&&s.data().status==="active";}catch(e){console.error(e);}}
- if(!user||(!isOwner&&!isAdmin)){if(user)await signOut(auth);window.location.replace("owner-login.html");return;}
+ if(!user){window.location.replace("owner-login.html");return;}
+ if(!isOwner&&!isAdmin){
+  document.body.style.visibility="visible";
+  document.body.innerHTML='<main style="max-width:680px;margin:12vh auto;padding:28px;font-family:Manrope,Arial,sans-serif;color:#101d35"><p style="letter-spacing:.15em;font-size:11px;font-weight:800;color:#9a783b">BITJ ACCESS CHECK</p><h1 style="font-family:Georgia,serif;font-size:36px">Owner access not recognised.</h1><p>Your account is signed in, but it is not matching either authorised Owner UID and no active Admin profile was found.</p><div style="background:#f5f1e8;padding:16px;border-radius:8px;overflow-wrap:anywhere"><p><b>Signed-in email:</b> '+(user.email||"Not available")+'</p><p><b>Email verified:</b> '+(user.emailVerified?"Yes":"No")+'</p><p><b>Account UID:</b> '+user.uid+'</p></div><p style="font-size:13px;line-height:1.7">Send the UID above to the person managing the BITJ Firebase project so it can be checked against the authorised Owner accounts. This diagnostic screen does not grant access.</p><button onclick="location.href='owner-login.html'" style="padding:12px 18px;background:#101d35;color:white;border:0;border-radius:5px">Back to Owner Login</button></main>';
+  return;
+ }
  document.body.style.visibility="visible";
  if(isAdmin){["academics","fees","admissions","announcements","onlineClasses","schoolGallery","settings"].forEach(id=>{const el=document.getElementById(id);if(el)el.style.display="none";});document.querySelectorAll('.portal-admin-sidebar a[href="#academics"],.portal-admin-sidebar a[href="#fees"],.portal-admin-sidebar a[href="#admissions"],.portal-admin-sidebar a[href="#announcements"],.portal-admin-sidebar a[href="#onlineClasses"],.portal-admin-sidebar a[href="#schoolGallery"],.portal-admin-sidebar a[href="#settings"]').forEach(el=>el.style.display="none");}
  const adminManagement=document.getElementById("ownerAdminManagement"),adminForm=document.getElementById("schoolAdminCreateForm"),adminStatus=document.getElementById("schoolAdminCreateStatus"),adminList=document.getElementById("schoolAdminList");
